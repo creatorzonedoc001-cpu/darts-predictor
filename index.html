@@ -45,6 +45,12 @@ h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
 .rl span{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .mt{position:absolute;width:180px;border-radius:6px;overflow:hidden}
 .mt.lk{opacity:.8}
+.mt.done .pr.w{background:#cfc8dc}
+.mt.done .pr{cursor:zoom-in}
+.pr .mk{font-size:11px;font-weight:600;color:#ffd23f}
+.info .rs{font:700 26px/1.15 "Barlow Condensed",sans-serif;margin:4px 0}
+.info .st{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-bottom:10px}
+.info .pp{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #2a2438;font-size:15px}
 .pr{display:flex;align-items:center;gap:6px;width:100%;height:28px;padding:0 8px;background:var(--row);border:0;border-bottom:1px solid var(--bg);font-size:14px;text-align:left}
 .pr:last-child{border-bottom:0}
 .pr .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -125,6 +131,7 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 </div>
 <div class="modal" id="who"><div class="mbox"><h2>Who are you?</h2><div style="color:var(--mut);font-size:14px">This phone will edit your picks only.</div>
 <button data-me="laurence" style="background:#e2287a;color:#120d1e">Laurence</button><button data-me="manie" style="background:#3fd3e8;color:#120d1e">Manie</button></div></div>
+<div class="sheet info" id="info" role="dialog" aria-label="Match result"><div class="h" id="inH"></div><div class="rs" id="inR"></div><div id="inS"></div><div id="inP"></div><div class="srow"><button id="inRm" style="display:none">Remove result</button><button class="ok" id="inClose">Close</button></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -183,7 +190,7 @@ function nav(){document.getElementById('views').innerHTML=VIEWS.map(v=>`<button 
  document.getElementById('tools').style.display=view=="scores"?"none":"flex"}
 function note(){const n=document.getElementById('note');
  if(view=="scores"){n.innerHTML="";return}
- if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · updated every morning automatically. You can also tap a winner to add a result straight away.":"<b>Real results</b> · updated automatically every morning.";
+ if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · updated every morning automatically. Tap a played match to see the result. Tap a match that hasn't been played to add its result straight away (marked ✎ until the official check).":"<b>Real results</b> · updated automatically every morning.";
  else if(view==me)n.innerHTML="<b>Your picks</b> · tap who you think wins. <span style='color:#2fbf71'>Green</span> = right, <span style='color:#ff6b81'>red</span> = wrong. Grey italic = played before you picked.";
  else n.innerHTML=`<b>${PEOPLE[view].n}'s picks</b> · view only.`}
 
@@ -196,10 +203,10 @@ function bracket(){const k=view,T=QT[q];document.documentElement.style.setProper
  h+='</svg>';
  rs.forEach((r,j)=>{const n=base>>j,c=slot*(1<<j),x=j*(CW+G);h+=`<div class="rl" style="left:${x}px;top:0">${RD[r].n}<span>Best of ${RD[r].bo} · ${RD[r].d}${isReal?'':' · '+PTS[r]+' pt'+(PTS[r]>1?'s':'')}</span></div>`;
   for(let jj=0;jj<n;jj++){const i=start(r)+jj,y=TOP+(jj+.5)*c-28,ps=players(k,r,i),w=P.W[r][i],rw=D.results.W[r][i]!=null?winOf("real",r,i):null,lk=!isReal&&locked(r,i);
-   h+=`<div class="mt ${lk?'lk':''}" style="left:${x}px;top:${y}px">`;
+   const dn=isReal&&w!=null,man=dn&&!official(r,i);h+=`<div class="mt ${lk?'lk':''} ${dn?'done':''}" style="left:${x}px;top:${y}px">`;
    ps.forEach((p,s)=>{if(!p){h+=`<div class="pr t"><span class="nm">${r>=5?'Winner '+(r==5?QT[i*2+s].k:'semi '+(s+1)):'—'}</span></div>`;return}
     let cl='',sc='';
-    if(isReal){if(w!=null){cl=w==s?'w':'l';if(P.S[r][i]!=null)sc=w==s?need(r):P.S[r][i]}}
+    if(isReal){if(w!=null){cl=w==s?'w':'l';if(P.S[r][i]!=null)sc=w==s?need(r):P.S[r][i];if(man&&w==s)sc=`<span class="mk">✎ </span>`+sc}}
     else if(w!=null){if(w==s){cl=rw?(rw.name==p.name?'ok':'bad'):'w';if(P.S[r][i]!=null)sc=need(r)+'-'+P.S[r][i];if(rw&&rw.name==p.name)sc=(sc?sc+' ':'')+'✓'}else cl='l'}
     else if(rw){cl=rw.name==p.name?'auto':'l'}
     h+=`<button class="pr ${cl}" data-r="${r}" data-i="${i}" data-s="${s}">${p.seed?`<span class="sd">${esc(p.seed)}</span>`:''}<span class="nm">${esc(p.name)}</span><span class="sc">${sc}</span></button>`});
@@ -230,7 +237,8 @@ async function put(id,o){const r=await fetch(FS+id,{method:"PATCH",headers:{"Con
 function queue(id){pend[id]=1;cache();setSync("busy","Saving…");clearTimeout(timer);timer=setTimeout(flush,700)}
 async function flush(){for(const id of Object.keys(pend)){try{await put(id,D[id]);delete pend[id]}catch(e){setSync("bad","Not saved yet, will retry");setTimeout(flush,5000);return}}stamp()}
 function stamp(){lastOk=Date.now();setSync("ok","Synced "+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}
-async function fileResults(){try{const r=await fetch("results.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const f=await r.json();if(!valid(f))return false;let ch=false;
+let FILE=null;const official=(r,i)=>!!(FILE&&FILE.W[r][i]!=null);
+async function fileResults(){try{const r=await fetch("results.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const f=await r.json();if(!valid(f))return false;FILE=f;let ch=false;
  for(let r2=0;r2<7;r2++)for(let i=0;i<64>>r2;i++){if(f.W[r2][i]!=null&&(D.results.W[r2][i]!==f.W[r2][i]||(f.S[r2][i]!=null&&D.results.S[r2][i]!==f.S[r2][i]))){D.results.W[r2][i]=f.W[r2][i];D.results.S[r2][i]=f.S[r2][i];ch=true}}
  if(ch){D.results.t=Date.now();queue("results")}return ch}catch(e){return false}}
 async function pull(){if(busy)return;busy=true;try{let ch=false;for(const id of ["results","laurence","manie"]){if(pend[id])continue;const o=await get(id);if(valid(o)&&(o.t||0)>=(D[id].t||0)&&JSON.stringify(o)!=JSON.stringify(D[id])){D[id]=o;ch=true}else if(!o&&id=="results"){await put(id,D.results)}}
@@ -246,7 +254,21 @@ function openSheet(id,r,i){cur={id,r,i};const k=id=="results"?"real":id,o=D[id],
  const n=need(r);let c='';for(let l=0;l<n;l++)c+=`<button class="chip ${o.S[r][i]===l?'on':''}" data-l="${l}">${n}-${l}</button>`;
  document.getElementById('chips').innerHTML=c;document.getElementById('sheet').classList.add('op')}
 const closeSheet=()=>{document.getElementById('sheet').classList.remove('op');cur=null;render()};
+let infoAt=null;
+function showInfo(r,i){infoAt={r,i};const ps=players("real",r,i),w=D.results.W[r][i],l=D.results.S[r][i],wp=ps[w],lp=ps[1-w];
+ document.getElementById('inH').textContent=RD[r].n+" · best of "+RD[r].bo+" sets";
+ document.getElementById('inR').textContent=wp.name+(l!=null?" "+need(r)+"-"+l+" ":" beat ")+lp.name;
+ const off=official(r,i),st=document.getElementById('inS');st.innerHTML=off?'<span class="st" style="background:#2fbf71;color:#06240f">✓ Official result</span>':'<span class="st" style="background:#ffd23f;color:#120d1e">✎ Entered by Laurence · waiting for official check</span>';
+ document.getElementById('inP').innerHTML=["laurence","manie"].map(k=>{const pw=D[k].W[r][i];let t;
+  if(pw==null)t='<span style="color:#9a92ad">no pick</span>';else{const pp=players(k,r,i)[pw];if(!pp)t='<span style="color:#9a92ad">no pick</span>';else if(pp.name==wp.name){let g=PTS[r],ex=D[k].S[r][i]!=null&&D[k].S[r][i]===l;t='<span style="color:#2fbf71">✓ '+esc(pp.name)+(D[k].S[r][i]!=null?' '+need(r)+'-'+D[k].S[r][i]:'')+' · +'+(g+(ex?1:0))+'</span>'}else t='<span style="color:#ff6b81">✗ '+esc(pp.name)+'</span>'}
+  return '<div class="pp"><b style="color:'+PEOPLE[k].c+'">'+PEOPLE[k].n+'</b>'+t+'</div>'}).join('');
+ document.getElementById('inRm').style.display=(!off&&me=="laurence")?'':'none';
+ document.getElementById('sheet').classList.remove('op');document.getElementById('info').classList.add('op')}
+const closeInfo=()=>{document.getElementById('info').classList.remove('op');infoAt=null};
+document.getElementById('inClose').onclick=closeInfo;
+document.getElementById('inRm').onclick=()=>{if(!infoAt)return;const o=D.results,{r,i}=infoAt;if(!confirm("Remove this result?"))return;o.W[r][i]=null;o.S[r][i]=null;clearUp(o,r,i);o.t=Date.now();queue("results");closeInfo();render()};
 document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button.pr');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,s=+b.dataset.s;
+ if(D.results.W[r][i]!=null)return showInfo(r,i);
  let id;if(view=="real"){if(me!="laurence")return toast("Real results fill in automatically");id="results"}
  else if(view==me){if(D[me].lk)return toast("Your bracket is locked in. Tap Unlock to change it");if(locked(r,i))return toast("Locked, this match or round has started");id=me}
  else return toast("You can only change your own picks");
@@ -254,7 +276,7 @@ document.getElementById('main').addEventListener('click',e=>{const b=e.target.cl
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!cur)return;const o=D[cur.id];o.S[cur.r][cur.i]=+b.dataset.l;o.t=Date.now();queue(cur.id);closeSheet()});
 document.getElementById('shDone').onclick=closeSheet;
 document.getElementById('shClear').onclick=()=>{if(!cur)return;const o=D[cur.id];o.W[cur.r][cur.i]=null;o.S[cur.r][cur.i]=null;clearUp(o,cur.r,cur.i);o.t=Date.now();queue(cur.id);closeSheet()};
-document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b)return;view=b.dataset.v;document.getElementById('sheet').classList.remove('op');cur=null;render();scrollTo(0,0)});
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b)return;view=b.dataset.v;document.getElementById('sheet').classList.remove('op');document.getElementById('info').classList.remove('op');cur=null;render();scrollTo(0,0)});
 document.getElementById('qs').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;q=+b.dataset.q;render()});
 document.getElementById('bZoom').onclick=()=>{zoom=!zoom;render()};
 let lockArm=false;document.getElementById('bLock').onclick=()=>{if(!me)return;const o=D[me];if(!o.lk){o.lk=true;o.t=Date.now();queue(me);toast('Bracket locked in');render();return}if(!lockArm){lockArm=true;render();setTimeout(()=>{lockArm=false;render()},3000);return}lockArm=false;o.lk=false;o.t=Date.now();queue(me);toast('Unlocked, you can change picks');render()};
