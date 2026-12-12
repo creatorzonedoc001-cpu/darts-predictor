@@ -48,9 +48,13 @@ h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
 .mt.done .pr.w{background:#cfc8dc}
 .mt.done .pr{cursor:zoom-in}
 .pr .mk{font-size:11px;font-weight:600;color:#ffd23f}
-.info .rs{font:700 26px/1.15 "Barlow Condensed",sans-serif;margin:4px 0}
-.info .st{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-bottom:10px}
-.info .pp{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #2a2438;font-size:15px}
+.info{position:fixed;z-index:25;width:250px;max-width:calc(100vw - 16px);background:#2a2140;border:1px solid var(--ac);border-radius:10px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.55);display:none}
+.info.op{display:block}
+.info .h{font-size:12px;color:var(--mut)}
+.info .rs{font:700 19px/1.15 "Barlow Condensed",sans-serif;margin:2px 0 4px}
+.info .st{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:1px 6px;margin-bottom:4px}
+.info .pp{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid #3a3050;font-size:13px}
+.info .rm{margin-top:6px;width:100%;min-height:36px;border:0;border-radius:6px;background:#4a1626;color:#ff9aa8;font-size:13px;font-weight:600}
 .pr{display:flex;align-items:center;gap:6px;width:100%;height:28px;padding:0 8px;background:var(--row);border:0;border-bottom:1px solid var(--bg);font-size:14px;text-align:left}
 .pr:last-child{border-bottom:0}
 .pr .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -131,7 +135,7 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 </div>
 <div class="modal" id="who"><div class="mbox"><h2>Who are you?</h2><div style="color:var(--mut);font-size:14px">This phone will edit your picks only.</div>
 <button data-me="laurence" style="background:#e2287a;color:#120d1e">Laurence</button><button data-me="manie" style="background:#3fd3e8;color:#120d1e">Manie</button></div></div>
-<div class="sheet info" id="info" role="dialog" aria-label="Match result"><div class="h" id="inH"></div><div class="rs" id="inR"></div><div id="inS"></div><div id="inP"></div><div class="srow"><button id="inRm" style="display:none">Remove result</button><button class="ok" id="inClose">Close</button></div></div>
+<div class="info" id="info" role="dialog" aria-label="Match result"><div class="h" id="inH"></div><div class="rs" id="inR"></div><div id="inS"></div><div id="inP"></div><button class="rm" id="inRm" style="display:none">Remove result</button></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -190,7 +194,7 @@ function nav(){document.getElementById('views').innerHTML=VIEWS.map(v=>`<button 
  document.getElementById('tools').style.display=view=="scores"?"none":"flex"}
 function note(){const n=document.getElementById('note');
  if(view=="scores"){n.innerHTML="";return}
- if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · updated every morning automatically. Tap a played match to see the result. Tap a match that hasn't been played to add its result straight away (marked ✎ until the official check).":"<b>Real results</b> · updated automatically every morning.";
+ if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · updated every hour while matches are on. Tap a played match to see the result. Tap a match that hasn't been played to add its result straight away (marked ✎ until the official check).":"<b>Real results</b> · updated every hour while matches are on.";
  else if(view==me)n.innerHTML="<b>Your picks</b> · tap who you think wins. <span style='color:#2fbf71'>Green</span> = right, <span style='color:#ff6b81'>red</span> = wrong. Grey italic = played before you picked.";
  else n.innerHTML=`<b>${PEOPLE[view].n}'s picks</b> · view only.`}
 
@@ -255,7 +259,7 @@ function openSheet(id,r,i){cur={id,r,i};const k=id=="results"?"real":id,o=D[id],
  document.getElementById('chips').innerHTML=c;document.getElementById('sheet').classList.add('op')}
 const closeSheet=()=>{document.getElementById('sheet').classList.remove('op');cur=null;render()};
 let infoAt=null;
-function showInfo(r,i){infoAt={r,i};const ps=players("real",r,i),w=D.results.W[r][i],l=D.results.S[r][i],wp=ps[w],lp=ps[1-w];
+function showInfo(r,i,el){infoAt={r,i};const ps=players("real",r,i),w=D.results.W[r][i],l=D.results.S[r][i],wp=ps[w],lp=ps[1-w];
  document.getElementById('inH').textContent=RD[r].n+" · best of "+RD[r].bo+" sets";
  document.getElementById('inR').textContent=wp.name+(l!=null?" "+need(r)+"-"+l+" ":" beat ")+lp.name;
  const off=official(r,i),st=document.getElementById('inS');st.innerHTML=off?'<span class="st" style="background:#2fbf71;color:#06240f">✓ Official result</span>':'<span class="st" style="background:#ffd23f;color:#120d1e">✎ Entered by Laurence · waiting for official check</span>';
@@ -263,12 +267,17 @@ function showInfo(r,i){infoAt={r,i};const ps=players("real",r,i),w=D.results.W[r
   if(pw==null)t='<span style="color:#9a92ad">no pick</span>';else{const pp=players(k,r,i)[pw];if(!pp)t='<span style="color:#9a92ad">no pick</span>';else if(pp.name==wp.name){let g=PTS[r],ex=D[k].S[r][i]!=null&&D[k].S[r][i]===l;t='<span style="color:#2fbf71">✓ '+esc(pp.name)+(D[k].S[r][i]!=null?' '+need(r)+'-'+D[k].S[r][i]:'')+' · +'+(g+(ex?1:0))+'</span>'}else t='<span style="color:#ff6b81">✗ '+esc(pp.name)+'</span>'}
   return '<div class="pp"><b style="color:'+PEOPLE[k].c+'">'+PEOPLE[k].n+'</b>'+t+'</div>'}).join('');
  document.getElementById('inRm').style.display=(!off&&me=="laurence")?'':'none';
- document.getElementById('sheet').classList.remove('op');document.getElementById('info').classList.add('op')}
+ document.getElementById('sheet').classList.remove('op');const bx=document.getElementById('info');bx.classList.add('op');
+ const a=(el&&el.closest('.mt')||el).getBoundingClientRect(),W=bx.offsetWidth,H=bx.offsetHeight,vw=innerWidth,vh=innerHeight;
+ let x=a.right+8;if(x+W>vw-8)x=Math.max(8,Math.min(a.left,vw-W-8));let y=x>=a.right?a.top:a.bottom+6;if(y+H>vh-8)y=x>=a.right?vh-H-8:a.top-H-6;bx.style.left=x+'px';bx.style.top=Math.max(8,y)+'px'}
 const closeInfo=()=>{document.getElementById('info').classList.remove('op');infoAt=null};
-document.getElementById('inClose').onclick=closeInfo;
+document.addEventListener('click',e=>{if(!infoAt||e.target.closest('#info')||e.target.closest('button.pr'))return;closeInfo()});
+document.addEventListener('scroll',()=>{if(infoAt)closeInfo()},true);
+if(matchMedia('(hover:hover)').matches)document.getElementById('main').addEventListener('mouseover',e=>{if(cur)return;const b=e.target.closest('button.pr');if(b){const r=+b.dataset.r,i=+b.dataset.i;if(D.results.W[r][i]!=null){if(!infoAt||infoAt.r!=r||infoAt.i!=i)showInfo(r,i,b)}else if(infoAt)closeInfo()}else if(infoAt&&!e.target.closest('.mt'))closeInfo()});
 document.getElementById('inRm').onclick=()=>{if(!infoAt)return;const o=D.results,{r,i}=infoAt;if(!confirm("Remove this result?"))return;o.W[r][i]=null;o.S[r][i]=null;clearUp(o,r,i);o.t=Date.now();queue("results");closeInfo();render()};
 document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button.pr');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,s=+b.dataset.s;
- if(D.results.W[r][i]!=null)return showInfo(r,i);
+ if(D.results.W[r][i]!=null)return showInfo(r,i,b);
+ closeInfo();
  let id;if(view=="real"){if(me!="laurence")return toast("Real results fill in automatically");id="results"}
  else if(view==me){if(D[me].lk)return toast("Your bracket is locked in. Tap Unlock to change it");if(locked(r,i))return toast("Locked, this match or round has started");id=me}
  else return toast("You can only change your own picks");
