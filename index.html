@@ -112,7 +112,8 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 <nav class="views" id="views"></nav>
 <nav class="qs" id="qs"></nav>
 <div class="note" id="note"></div>
-<div class="tools" id="tools"><button class="tb" id="bZoom">Zoom out</button></div>
+<div class="tools" id="tools"><button class="tb" id="bCheck">Check now</button><button class="tb" id="bLock" style="display:none"></button><button class="tb" id="bZoom">Zoom out</button></div>
+<div class="note" id="upd" style="margin-top:4px;font-size:13px"></div>
 <main id="main"></main>
 
 <div class="sheet" id="sheet" role="dialog" aria-label="Set score">
@@ -171,10 +172,11 @@ function score(k){const P=D[k],out=new Set(realLosers());let pts=0,ok=0,ex=0,don
  const ch=P.W[6][0]!=null?players(k,6,0)[P.W[6][0]]:null;
  return{pts,ok,ex,done,max:pts+max,by,ch,alive:ch&&!out.has(ch.name)}}
 
-function clearUp(o,r,i){for(let k=r+1;k<7;k++){i=i>>1;if(o!==D.results&&locked(k,i))continue;o.W[k][i]=null;o.S[k][i]=null}}
+function chain(o,r,i){const out=[];for(let k=r+1;k<7;k++){const side=i&1;i=i>>1;if(o.W[k][i]!==side)break;if(o!==D.results&&locked(k,i))break;out.push([k,i])}return out}
+function clearUp(o,r,i){chain(o,r,i).forEach(([k,j])=>{o.W[k][j]=null;o.S[k][j]=null})}
 
 function header(){const a=score("laurence"),b=score("manie");
- document.getElementById('vs').innerHTML=["laurence","manie"].map((k,j)=>{const s=j?b:a,o=j?a:b;return`<div class="vp ${s.pts>o.pts?'lead':''}"><div class="n">${PEOPLE[k].n}${me==k?' (you)':''}</div><div class="p" style="color:${PEOPLE[k].c}">${s.pts} pt${s.pts==1?'':'s'}</div></div>`}).join('')}
+ document.getElementById('vs').innerHTML=["laurence","manie"].map((k,j)=>{const s=j?b:a,o=j?a:b;return`<div class="vp ${s.pts>o.pts?'lead':''}"><div class="n">${PEOPLE[k].n}${me==k?' (you)':''}${D[k].lk?' · 🔒 locked in':''}</div><div class="p" style="color:${PEOPLE[k].c}">${s.pts} pt${s.pts==1?'':'s'}</div></div>`}).join('')}
 function nav(){document.getElementById('views').innerHTML=VIEWS.map(v=>`<button class="vb ${v.k==view?'on':''}" data-v="${v.k}">${v.n}</button>`).join('');
  const qs=document.getElementById('qs');qs.style.display=view=="scores"?"none":"flex";
  qs.innerHTML=QT.map((x,k)=>`<button class="qb ${k==q?'on':''}" data-q="${k}" style="--c:${x.c}">${x.k}</button>`).join('');
@@ -212,10 +214,12 @@ function scores(){const a=score("laurence"),b=score("manie");
  let lead=a.pts==b.pts?"All square":(a.pts>b.pts?"Laurence":"Manie")+" leads by "+Math.abs(a.pts-b.pts);
  return`<div class="sc-wrap"><div style="font:700 26px/1.1 'Barlow Condensed',sans-serif;margin-bottom:10px">${lead}</div><div class="cards">${card("laurence",a)}${card("manie",b)}</div>
  <table><thead><tr><th>Round</th><th>Pts each</th><th>Laurence</th><th>Manie</th></tr></thead><tbody>${RD.map((r,k)=>`<tr><td>${r.n}</td><td>${PTS[k]}</td><td>${a.by[k]}</td><td>${b.by[k]}</td></tr>`).join('')}</tbody></table>
- <div class="how"><b style="color:var(--ink)">How it works</b><br>Pick a winner for every match, right through to the champion. Points: Round 1 = 1, Round 2 = 2, Round 3 = 4, Round 4 = 8, quarter-final = 16, semi-final = 32, final = 64. Exact set score = +1 bonus.<br>A Round 1 match locks when it's played. From Round 2 on, the whole round locks as soon as its first match is played, so fill in your bracket early.</div>
+ <div class="how"><b style="color:var(--ink)">How it works</b><br>Pick a winner for every match, right through to the champion. Points: Round 1 = 1, Round 2 = 2, Round 3 = 4, Round 4 = 8, quarter-final = 16, semi-final = 32, final = 64. Exact set score = +1 bonus.<br>A Round 1 match locks when it's played. From Round 2 on, the whole round locks as soon as its first match is played, so fill in your bracket early.<br>When you are done, tap <b>Lock in my bracket</b> so you can't change a pick by accident.<br>Results load by themselves every hour while matches are on. For a fresh check straight away, open Scheduled in Claude and run Darts Predictor daily results.</div>
  <div class="me">This phone is <b style="color:${me?PEOPLE[me].c:'#fff'}">${me?PEOPLE[me].n:'not set'}</b><button class="tb" id="bMe">Change</button></div></div>`}
 
 function render(){header();nav();note();document.getElementById('main').innerHTML=view=="scores"?scores():bracket();
+ const bl=document.getElementById('bLock');if(view==me&&me){bl.style.display='';bl.textContent=lockArm?'Tap again to unlock':(D[me].lk?'🔒 Locked in · Unlock':'🔓 Lock in my bracket');bl.style.background=D[me].lk?'#2fbf71':'';bl.style.color=D[me].lk?'#06240f':''}else bl.style.display='none';
+ const rt=D.results.t;document.getElementById('upd').textContent=view=='scores'?'':'Results last updated '+(rt?new Date(rt).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–');
  const z=document.getElementById('bZoom');z.textContent=zoom?'Zoom in':'Zoom out';const bm=document.getElementById('bMe');if(bm)bm.onclick=()=>document.getElementById('who').classList.add('op')}
 
 /* sync */
@@ -244,15 +248,17 @@ function openSheet(id,r,i){cur={id,r,i};const k=id=="results"?"real":id,o=D[id],
 const closeSheet=()=>{document.getElementById('sheet').classList.remove('op');cur=null;render()};
 document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button.pr');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,s=+b.dataset.s;
  let id;if(view=="real"){if(me!="laurence")return toast("Real results fill in automatically");id="results"}
- else if(view==me){if(locked(r,i))return toast("Locked, this match or round has started");id=me}
+ else if(view==me){if(D[me].lk)return toast("Your bracket is locked in. Tap Unlock to change it");if(locked(r,i))return toast("Locked, this match or round has started");id=me}
  else return toast("You can only change your own picks");
- const o=D[id];if(o.W[r][i]!==s){o.W[r][i]=s;o.S[r][i]=null;clearUp(o,r,i);o.t=Date.now();queue(id)}render();openSheet(id,r,i)});
+ const o=D[id];if(o.W[r][i]!==s){if(o.W[r][i]!=null){const n=chain(o,r,i).length;if(n&&!confirm("Changing this pick also clears "+n+" later pick"+(n>1?"s":"")+" that depended on it. Continue?"))return}o.W[r][i]=s;o.S[r][i]=null;clearUp(o,r,i);o.t=Date.now();queue(id)}render();openSheet(id,r,i)});
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!cur)return;const o=D[cur.id];o.S[cur.r][cur.i]=+b.dataset.l;o.t=Date.now();queue(cur.id);closeSheet()});
 document.getElementById('shDone').onclick=closeSheet;
 document.getElementById('shClear').onclick=()=>{if(!cur)return;const o=D[cur.id];o.W[cur.r][cur.i]=null;o.S[cur.r][cur.i]=null;clearUp(o,cur.r,cur.i);o.t=Date.now();queue(cur.id);closeSheet()};
 document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b)return;view=b.dataset.v;document.getElementById('sheet').classList.remove('op');cur=null;render();scrollTo(0,0)});
 document.getElementById('qs').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;q=+b.dataset.q;render()});
 document.getElementById('bZoom').onclick=()=>{zoom=!zoom;render()};
+let lockArm=false;document.getElementById('bLock').onclick=()=>{if(!me)return;const o=D[me];if(!o.lk){o.lk=true;o.t=Date.now();queue(me);toast('Bracket locked in');render();return}if(!lockArm){lockArm=true;render();setTimeout(()=>{lockArm=false;render()},3000);return}lockArm=false;o.lk=false;o.t=Date.now();queue(me);toast('Unlocked, you can change picks');render()};
+document.getElementById('bCheck').onclick=async()=>{const before=JSON.stringify(D);await pull();toast(JSON.stringify(D)==before?'Up to date':'New updates loaded');render()};
 document.getElementById('who').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;me=b.dataset.me;try{localStorage.setItem(MK,me)}catch(x){}document.getElementById('who').classList.remove('op');view=me;render()});
 if(!me)document.getElementById('who').classList.add('op');else view=me;
 render();pull();
