@@ -45,6 +45,18 @@ h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
 .rl span{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .mt{position:absolute;width:180px;border-radius:6px;overflow:hidden}
 .mt.lk{opacity:.8}
+.fd{position:relative;max-width:1240px;margin:8px auto 0;padding:0 14px}
+.fd input{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--row);color:var(--ink);font:16px Barlow,sans-serif;padding:0 12px 0 38px}
+.fd .ic{position:absolute;left:26px;top:12px;color:var(--mut);pointer-events:none}
+.fr{position:absolute;left:14px;right:14px;top:48px;z-index:15;background:#2a2140;border:1px solid var(--ac);border-radius:10px;overflow:hidden;display:none;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.fr.op{display:block}
+.fr button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #3a3050;background:none;padding:8px 12px;min-height:44px}
+.fr button:last-child{border-bottom:0}
+.fr .a{font-weight:600;font-size:15px}.fr .b{font-size:13px;color:var(--mut)}
+.fr .out{font-size:11px;font-weight:600;background:#4a1626;color:#ff9aa8;border-radius:4px;padding:0 5px;margin-left:6px}
+.fr .none{padding:10px 12px;font-size:14px;color:var(--mut)}
+@keyframes fl{0%,100%{box-shadow:0 0 0 0 #ffd23f}50%{box-shadow:0 0 0 4px #ffd23f}}
+.mt.flash{animation:fl .6s ease 4;overflow:visible}
 .mt.done .pr.w{background:#cfc8dc}
 .mt.done .pr{cursor:zoom-in}
 .pr .mk{font-size:11px;font-weight:600;color:#ffd23f}
@@ -121,6 +133,7 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 </header>
 <nav class="views" id="views"></nav>
 <nav class="qs" id="qs"></nav>
+<div class="fd" id="fd"><span class="ic" aria-hidden="true">&#128269;</span><input id="fq" type="search" placeholder="Find a player…" autocomplete="off" aria-label="Find a player"><div class="fr" id="fr"></div></div>
 <div class="note" id="note"></div>
 <div class="tools" id="tools"><button class="tb" id="bCheck">Check now</button><button class="tb" id="bLock" style="display:none"></button><button class="tb" id="bZoom">Zoom out</button></div>
 <div class="note" id="upd" style="margin-top:4px;font-size:13px"></div>
@@ -196,7 +209,7 @@ function header(){const a=score("laurence"),b=score("manie");
 function nav(){document.getElementById('views').innerHTML=VIEWS.map(v=>`<button class="vb ${v.k==view?'on':''}" data-v="${v.k}">${v.n}</button>`).join('');
  const qs=document.getElementById('qs');qs.style.display=view=="scores"?"none":"flex";
  qs.innerHTML=QT.map((x,k)=>`<button class="qb ${k==q?'on':''}" data-q="${k}" style="--c:${x.c}">${x.k}</button>`).join('');
- document.getElementById('tools').style.display=view=="scores"?"none":"flex"}
+ document.getElementById('tools').style.display=view=="scores"?"none":"flex";document.getElementById('fd').style.display=view=="scores"?"none":""}
 function note(){const n=document.getElementById('note');
  if(view=="scores"){n.innerHTML="";return}
  if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · updated every hour while matches are on. Tap a played match to see the result. Tap a match that hasn't been played to add its result straight away (marked ✎ until the official check).":"<b>Real results</b> · updated every hour while matches are on.";
@@ -298,6 +311,22 @@ document.getElementById('shClear').onclick=()=>{if(!cur)return;const o=D[cur.id]
 document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b)return;view=b.dataset.v;document.getElementById('sheet').classList.remove('op');document.getElementById('info').classList.remove('op');cur=null;render();scrollTo(0,0)});
 document.getElementById('qs').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;q=+b.dataset.q;render()});
 document.getElementById('bZoom').onclick=()=>{zoom=!zoom;render()};
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function where(pos){const k=view=="scores"?"real":view,nm=DRAW[pos].name;let R=0,I=pos>>1;
+ for(let r=1;r<7;r++){const i=pos>>(r+1),ps=players(k,r,i);if(ps.some(p=>p&&p.name==nm)){R=r;I=i}else break}
+ const ps=players(k,R,I),opp=ps.find(p=>p&&p.name!=nm),rw=D.results.W[R][I]!=null?winOf("real",R,I):null,out=!!(rw&&rw.name!=nm);
+ return{r:R,i:I,qq:R<=4?pos>>5:4,opp:opp?opp.name:"to be decided",out,won:!!(rw&&rw.name==nm)}}
+function findList(){const v=norm(document.getElementById('fq').value.trim()),fr=document.getElementById('fr');if(v.length<2){fr.classList.remove('op');return}
+ const hits=[];DRAW.forEach((p,pos)=>{if(norm(p.name).split(' ').some(w=>w.startsWith(v))||norm(p.name).includes(v))hits.push(pos)});
+ fr.innerHTML=hits.length?hits.slice(0,8).map(pos=>{const p=DRAW[pos],w=where(pos);return`<button data-pos="${pos}"><div class="a">${esc(p.name)}${p.seed?' ('+esc(p.seed)+')':''}${w.out?'<span class="out">out</span>':''}</div><div class="b">${QT[w.qq].k} · ${RD[w.r].n} ${w.won?'beat':w.out?'lost to':'v'} ${esc(w.opp)}</div></button>`}).join(''):'<div class="none">No player found</div>';
+ fr.classList.add('op')}
+document.getElementById('fq').addEventListener('input',findList);
+document.getElementById('fq').addEventListener('focus',findList);
+document.addEventListener('click',e=>{if(!e.target.closest('#fd'))document.getElementById('fr').classList.remove('op')});
+document.getElementById('fr').addEventListener('click',e=>{const b=e.target.closest('button[data-pos]');if(!b)return;const pos=+b.dataset.pos,w=where(pos),nm=DRAW[pos].name;
+ document.getElementById('fr').classList.remove('op');document.getElementById('fq').value='';document.getElementById('fq').blur();q=w.qq;render();
+ const el=[...document.querySelectorAll(`button.pr[data-r="${w.r}"][data-i="${w.i}"]`)].find(x=>x.querySelector('.nm').textContent==nm)||document.querySelector(`button.pr[data-r="${w.r}"][data-i="${w.i}"]`);
+ if(el){const mt=el.closest('.mt');el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});mt.classList.add('flash');setTimeout(()=>mt.classList.remove('flash'),2600)}});
 let lockArm=false;document.getElementById('bLock').onclick=()=>{if(!me)return;const o=D[me];if(!o.lk){o.lk=true;o.t=Date.now();queue(me);toast('Bracket locked in');render();return}if(!lockArm){lockArm=true;render();setTimeout(()=>{lockArm=false;render()},3000);return}lockArm=false;o.lk=false;o.t=Date.now();queue(me);toast('Unlocked, you can change picks');render()};
 document.getElementById('bCheck').onclick=async()=>{const before=JSON.stringify(D);await pull();toast(JSON.stringify(D)==before?'Up to date':'New updates loaded');render()};
 document.getElementById('who').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;me=b.dataset.me;try{localStorage.setItem(MK,me)}catch(x){}document.getElementById('who').classList.remove('op');view=me;prep();render()});
