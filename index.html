@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Darts Predictor 2027</title>
+<meta name="theme-color" content="#120d1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d1e;--ink:#f4f1fa;--mut:#9a92ad;--row:#2a2438;--row2:#1d1729;--ac:#e2287a;--ok:#2fbf71;--bad:#ff6b81}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{position:relative;overflow:hidden;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;background:#1a1328}
+header svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hin{position:relative;max-width:1240px;margin:0 auto}
+h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.sub{color:#3fd3e8;font-size:14px}
+.vs{display:flex;gap:8px;margin-top:10px}
+.vp{flex:1;background:rgba(0,0,0,.4);border-radius:10px;padding:8px 12px}
+.vp .n{font-size:13px;color:var(--mut)}
+.vp .p{font:700 28px/1 "Barlow Condensed",sans-serif}
+.vp.lead{outline:2px solid #ffd23f}
+.sync{font-size:12px;color:var(--mut);margin-top:8px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#878787}
+
+.views{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:6px;padding:10px 12px 6px}
+.vb{flex:1;border:0;border-radius:8px;min-height:44px;background:var(--row);font:600 16px "Barlow Condensed",sans-serif;color:var(--mut)}
+.vb.on{background:#fff;color:#120d1e}
+.qs{display:flex;gap:6px;padding:0 12px 8px;position:sticky;top:60px;z-index:5;background:var(--bg);border-bottom:1px solid #2a2438}
+.qb{flex:1;border:0;border-radius:8px;min-height:38px;background:var(--row);font:600 15px "Barlow Condensed",sans-serif;color:var(--mut);border-bottom:3px solid var(--c)}
+.qb.on{background:var(--c);color:#120d1e}
+.note{max-width:1240px;margin:10px auto 0;padding:0 14px;font-size:14px;color:var(--mut)}
+.note b{color:var(--ac)}
+.wrap{overflow-x:auto;padding:8px 14px 40px}
+.br{position:relative}
+.br.zo{zoom:.55}
+.rl{position:absolute;font-size:14px;font-weight:600;color:var(--ac);white-space:nowrap}
+.rl span{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.mt{position:absolute;width:180px;border-radius:6px;overflow:hidden}
+.mt.lk{opacity:.8}
+.pr{display:flex;align-items:center;gap:6px;width:100%;height:28px;padding:0 8px;background:var(--row);border:0;border-bottom:1px solid var(--bg);font-size:14px;text-align:left}
+.pr:last-child{border-bottom:0}
+.pr .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pr .sd{font-size:11px;font-weight:600;background:var(--ac);color:#120d1e;border-radius:4px;padding:0 4px;line-height:16px}
+.pr .sc{font-weight:600;font-size:13px}
+.pr.w{background:#fff;color:#120d1e;font-weight:600}
+.pr.l{background:var(--row2);color:#6f6783}
+.pr.t{background:var(--row2);color:#5a5270;cursor:default}
+.pr.ok{background:var(--ok);color:#06240f;font-weight:600}
+.pr.bad{background:#4a1626;color:var(--bad);font-weight:600;text-decoration:line-through}
+.pr.auto{background:var(--row2);color:#bdb5cf;font-style:italic}
+.champ{position:absolute;width:190px;border-radius:10px;padding:14px;text-align:center;background:#ffd23f;color:#120d1e}
+.champ .k{font-size:13px;font-weight:500}
+.champ .n{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin-top:4px}
+.tools{display:flex;gap:8px;padding:0 14px;max-width:1240px;margin:8px auto 0}
+.tb{background:var(--row);border:0;border-radius:8px;padding:0 12px;min-height:40px;font-size:14px;font-weight:500}
+
+.sc-wrap{max-width:900px;margin:0 auto;padding:14px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--row);border-radius:12px;padding:14px}
+.card h2{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.big{font:700 46px/1 "Barlow Condensed",sans-serif;margin:6px 0}
+.kv{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding:3px 0}
+.kv b{color:var(--ink);font-weight:600}
+.chp{margin-top:8px;background:#ffd23f;color:#120d1e;border-radius:8px;padding:6px 10px;font-weight:600;font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #2a2438}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mut);font-weight:500;font-size:13px}
+.how{margin-top:16px;font-size:14px;color:var(--mut);line-height:1.6}
+.me{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1f1830;border-top:3px solid var(--ac);border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(110%);transition:transform .2s}
+.sheet.op{transform:none}
+.sheet .h{font-size:14px;color:var(--mut)}
+.sheet .wn{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:2px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;border-radius:8px;min-width:64px;min-height:44px;background:var(--row);font-size:17px;font-weight:600}
+.chip.on{background:var(--ac);color:#120d1e}
+.srow{display:flex;gap:8px;margin-top:12px}
+.srow button{flex:1;min-height:44px;border-radius:8px;border:0;background:var(--row);font-weight:500}
+.srow .ok{background:#fff;color:#120d1e}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(10,6,18,.92);display:none;align-items:center;justify-content:center;padding:20px}
+.modal.op{display:flex}
+.mbox{background:#1f1830;border-radius:16px;padding:22px;max-width:360px;width:100%;text-align:center}
+.mbox h2{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.mbox button{display:block;width:100%;min-height:52px;margin-top:10px;border:0;border-radius:10px;font:700 22px "Barlow Condensed",sans-serif}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#120d1e;padding:10px 16px;border-radius:10px;font-weight:500;z-index:40;display:none}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0 0H170L120 26H0Z" fill="#e2287a"/><path d="M0 26H120L95 40H0Z" fill="#7b3fe4"/>
+<path d="M400 0V60L330 0Z" fill="#7b3fe4"/><path d="M400 60V100L300 0H330Z" fill="#e2287a" opacity=".7"/>
+<path d="M260 160L400 120V160Z" fill="#e2287a" opacity=".55"/>
+</svg>
+<div class="hin">
+<h1>Darts Predictor 2027</h1>
+<div class="sub">World Championship · Laurence vs Manie</div>
+<div class="vs" id="vs"></div>
+<div class="sync"><span class="dot" id="dot"></span><span id="syncT">Connecting…</span></div>
+</div>
+</header>
+<nav class="views" id="views"></nav>
+<nav class="qs" id="qs"></nav>
+<div class="note" id="note"></div>
+<div class="tools" id="tools"><button class="tb" id="bZoom">Zoom out</button></div>
+<main id="main"></main>
+
+<div class="sheet" id="sheet" role="dialog" aria-label="Set score">
+<div class="h" id="shH"></div>
+<div class="wn" id="shW"></div>
+<div class="h" style="margin-bottom:6px">Set score (optional, +1 bonus if exact)</div>
+<div class="chips" id="chips"></div>
+<div class="srow"><button id="shClear">Remove</button><button class="ok" id="shDone">Done</button></div>
+</div>
+<div class="modal" id="who"><div class="mbox"><h2>Who are you?</h2><div style="color:var(--mut);font-size:14px">This phone will edit your picks only.</div>
+<button data-me="laurence" style="background:#e2287a;color:#120d1e">Laurence</button><button data-me="manie" style="background:#3fd3e8;color:#120d1e">Manie</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const PROJECT="songtracker-lajeste";
+const FS="https://firestore.googleapis.com/v1/projects/"+PROJECT+"/databases/(default)/documents/darts27/";
+const DRAW=[
+"1|Luke Littler","|Christian Kist","|Maik Kuivenhoven","|Adam Sevada","32|Joe Cullen","|Tommy Morris","|Scott Williams","|Jeffrey de Zwaan","16|Chris Dobey","|Cor Dekker","|Ian White","|Kam Weng Cheng","17|Kevin Doets","|Dawid Herberg","|Connor Scutt","|Carl Wilson","8|James Wade","|Beau Greaves","|Gabriel Clemens","|Mal Cuming","25|Cameron Menzies","|Jack Drayton","|Jeffrey de Graaf","|David Fidler","9|Nathan Aspinall","|Jimmy van Schie","|Callan Rydz","|Kaya Baysal","24|Rob Cross","|Derek Coulson","|Ricardo Pietreczko","|Daniel Klose",
+"4|Luke Humphries","|Owen Bates","|Bradley Brooks","|Paul Krohne","29|William O'Connor","|Lihao Wen","|Ritchie Edhouse","|Darius Labanauskas","13|Josh Rock","|Adam Gawlas","|James Hurrell","|Charlie Manby","20|Jermaine Wattimena","|Jesus Salate","|Ricky Evans","|Darryl Pilgrim","5|Jonny Clayton","|Joe Hunt","|Cristo Reyes","|Archie Self","28|Andrew Gilding","|Lok Yin Lee","|Kim Huybrechts","|Haruki Muramatsu","12|Martin Schindler","|Mario Vandenbogaerde","|Karel Sedlacek","|David Munyua","21|Krzysztof Ratajski","|Jim Long","|Sebastian Bialecki","|Christian Perez",
+"2|Gian van Veen","|Fred Krueger","|Peter Wright","|Henry Coates","31|Daryl Gurney","|Andras Borbely","|Mensur Suljovic","|Stef Kosters","15|Danny Noppert","|Brayden Hall","|Justin Hood","|Daniel Larsson","18|Gary Anderson","|Jurjen van der Velde","|Michael Smith","|Brody Klinge","7|Ross Smith","|Rusty-Jake Rodriguez","|Rob Owen","|David Cameron","26|Niels Zonneveld","|Gary Mawson","|Madars Razma","|Paolo Nebrida","10|Stephen Bunting","|Motomu Sakai","|Lukas Wenig","|Vicky Pruim","23|Dirk van Duijvenbode","|Rudie van Staden","|Raymond van Barneveld","|Gemma Hayter",
+"3|Gerwyn Price","|Raymond Smith","|Alan Soutar","|Alexander Merkx","30|Niko Springer","|Tom Bissell","|Brendan Dolan","|Ryuta Arihara","14|Ryan Searle","|Tom Sykes","|Mickey Mansell","|Cam Crabtree","19|Luke Woodhouse","|Ben Robb","|Richard Veenstra","|Man Lok Leung","6|Michael van Gerwen","|Jose Marques","|Keane Barry","|Fallon Sherrock","27|Ryan Joyce","|Leon Weber","|Mike De Decker","|Nitin Kumar","11|Wessel Nijman","|Jamai van den Herik","|Max Hopp","|Greg Ritchie","22|Damon Heta","|Anton Ostlund","|Dave Chisnall","|Lisa Ashton"
+].map(s=>{const[a,b]=s.split('|');return{seed:a,name:b}});
+const RD=[{n:"Round 1",bo:5,d:"11–19 Dec"},{n:"Round 2",bo:5,d:"20–23 Dec"},{n:"Round 3",bo:7,d:"27–29 Dec"},{n:"Round 4",bo:7,d:"29–30 Dec"},{n:"Quarter-final",bo:9,d:"1 Jan"},{n:"Semi-final",bo:11,d:"2 Jan"},{n:"Final",bo:13,d:"3 Jan"}];
+const PTS=[1,2,4,8,16,32,64];
+const QT=[{k:"Q1",c:"#e2287a"},{k:"Q2",c:"#3fd3e8"},{k:"Q3",c:"#ff8a3d"},{k:"Q4",c:"#9be15d"},{k:"Finals",c:"#ffd23f"}];
+const PEOPLE={laurence:{n:"Laurence",c:"#e2287a"},manie:{n:"Manie",c:"#3fd3e8"}};
+const VIEWS=[{k:"real",n:"Real"},{k:"laurence",n:"Laurence"},{k:"manie",n:"Manie"},{k:"scores",n:"Scores"}];
+const blank=()=>({W:RD.map((r,k)=>Array(64>>k).fill(null)),S:RD.map((r,k)=>Array(64>>k).fill(null)),t:0});
+const PRE=[[0,0,0],[2,0,1],[3,0,0],[11,0,0],[61,0,2]];
+function seedReal(){const b=blank();PRE.forEach(([i,w,l])=>{b.W[0][i]=w;b.S[0][i]=l});return b}
+function valid(o){return o&&Array.isArray(o.W)&&o.W.length==7&&o.W.every((a,k)=>Array.isArray(a)&&a.length==64>>k)&&Array.isArray(o.S)}
+
+let D={results:seedReal(),laurence:blank(),manie:blank()};
+let me=null,view="real",q=0,zoom=false,cur=null;
+const LK="wdc27p_cache",MK="wdc27p_me";
+try{const c=JSON.parse(localStorage.getItem(LK));if(c)for(const k in D)if(valid(c[k]))D[k]=c[k]}catch(e){}
+try{me=localStorage.getItem(MK)}catch(e){}
+if(!PEOPLE[me])me=null;
+const cache=()=>{try{localStorage.setItem(LK,JSON.stringify(D))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const need=r=>(RD[r].bo+1)/2;
+
+function players(k,r,i){return r==0?[DRAW[i*2],DRAW[i*2+1]]:[winOf(k,r-1,i*2),winOf(k,r-1,i*2+1)]}
+function winOf(k,r,i){const ps=players(k,r,i),w=D[k=="real"?"results":k].W[r][i];
+ if(k=="real")return w==null?null:(ps[w]||null);
+ if(w!=null)return ps[w]||null;
+ if(D.results.W[r][i]!=null){const rw=winOf("real",r,i);if(rw&&ps.some(p=>p&&p.name==rw.name))return rw}
+ return null}
+function locked(r,i){const R=D.results.W;return R[r][i]!=null||(r>0&&R[r].some(x=>x!=null))}
+function realLosers(){const s=new Set();for(let r=0;r<7;r++)for(let i=0;i<64>>r;i++){const w=D.results.W[r][i];if(w==null)continue;const p=players("real",r,i)[1-w];if(p)s.add(p.name)}return s}
+function score(k){const P=D[k],out=new Set(realLosers());let pts=0,ok=0,ex=0,done=0,max=0;const by=RD.map(()=>0);
+ for(let r=0;r<7;r++)for(let i=0;i<64>>r;i++){const pw=P.W[r][i];if(pw==null)continue;const pp=players(k,r,i)[pw];if(!pp)continue;
+  if(D.results.W[r][i]!=null){done++;const rw=winOf("real",r,i);if(rw&&rw.name==pp.name){let g=PTS[r];ok++;if(P.S[r][i]!=null&&P.S[r][i]===D.results.S[r][i]){g++;ex++}pts+=g;by[r]+=g}}
+  else if(!out.has(pp.name))max+=PTS[r]+1}
+ const ch=P.W[6][0]!=null?players(k,6,0)[P.W[6][0]]:null;
+ return{pts,ok,ex,done,max:pts+max,by,ch,alive:ch&&!out.has(ch.name)}}
+
+function clearUp(o,r,i){for(let k=r+1;k<7;k++){i=i>>1;if(o!==D.results&&locked(k,i))continue;o.W[k][i]=null;o.S[k][i]=null}}
+
+function header(){const a=score("laurence"),b=score("manie");
+ document.getElementById('vs').innerHTML=["laurence","manie"].map((k,j)=>{const s=j?b:a,o=j?a:b;return`<div class="vp ${s.pts>o.pts?'lead':''}"><div class="n">${PEOPLE[k].n}${me==k?' (you)':''}</div><div class="p" style="color:${PEOPLE[k].c}">${s.pts} pt${s.pts==1?'':'s'}</div></div>`}).join('')}
+function nav(){document.getElementById('views').innerHTML=VIEWS.map(v=>`<button class="vb ${v.k==view?'on':''}" data-v="${v.k}">${v.n}</button>`).join('');
+ const qs=document.getElementById('qs');qs.style.display=view=="scores"?"none":"flex";
+ qs.innerHTML=QT.map((x,k)=>`<button class="qb ${k==q?'on':''}" data-q="${k}" style="--c:${x.c}">${x.k}</button>`).join('');
+ document.getElementById('tools').style.display=view=="scores"?"none":"flex"}
+function note(){const n=document.getElementById('note');
+ if(view=="scores"){n.innerHTML="";return}
+ if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · updated every morning automatically. You can also tap a winner to add a result straight away.":"<b>Real results</b> · updated automatically every morning.";
+ else if(view==me)n.innerHTML="<b>Your picks</b> · tap who you think wins. <span style='color:#2fbf71'>Green</span> = right, <span style='color:#ff6b81'>red</span> = wrong. Grey italic = played before you picked.";
+ else n.innerHTML=`<b>${PEOPLE[view].n}'s picks</b> · view only.`}
+
+function bracket(){const k=view,T=QT[q];document.documentElement.style.setProperty('--ac',T.c);
+ let rs,start,base,slot;if(q<4){rs=[0,1,2,3,4];start=r=>q*(16>>r);base=16;slot=62}else{rs=[5,6];start=()=>0;base=2;slot=130}
+ const CW=180,G=34,TOP=46,H=TOP+base*slot+10,cols=rs.length+(q==4?1:0),Wd=cols*CW+(cols-1)*G+10;
+ const isReal=k=="real",P=isReal?D.results:D[k];
+ let h=`<div class="wrap"><div class="br ${zoom?'zo':''}" style="width:${Wd}px;height:${H}px"><svg width="${Wd}" height="${H}" style="position:absolute;left:0;top:0" aria-hidden="true">`;
+ rs.forEach((r,j)=>{const n=base>>j,c=slot*(1<<j),x=j*(CW+G)+CW;if(j<rs.length-1){for(let i=0;i<n;i+=2){const y1=TOP+(i+.5)*c,y2=TOP+(i+1.5)*c,xm=x+G/2;h+=`<path d="M${x} ${y1}H${xm}V${y2}H${x}M${xm} ${(y1+y2)/2}H${x+G}" stroke="${T.c}" stroke-width="1.5" fill="none"/>`}}else if(q==4){const y=TOP+.5*c;h+=`<path d="M${x} ${y}H${x+G}" stroke="${T.c}" stroke-width="1.5"/>`}});
+ h+='</svg>';
+ rs.forEach((r,j)=>{const n=base>>j,c=slot*(1<<j),x=j*(CW+G);h+=`<div class="rl" style="left:${x}px;top:0">${RD[r].n}<span>Best of ${RD[r].bo} · ${RD[r].d}${isReal?'':' · '+PTS[r]+' pt'+(PTS[r]>1?'s':'')}</span></div>`;
+  for(let jj=0;jj<n;jj++){const i=start(r)+jj,y=TOP+(jj+.5)*c-28,ps=players(k,r,i),w=P.W[r][i],rw=D.results.W[r][i]!=null?winOf("real",r,i):null,lk=!isReal&&locked(r,i);
+   h+=`<div class="mt ${lk?'lk':''}" style="left:${x}px;top:${y}px">`;
+   ps.forEach((p,s)=>{if(!p){h+=`<div class="pr t"><span class="nm">${r>=5?'Winner '+(r==5?QT[i*2+s].k:'semi '+(s+1)):'—'}</span></div>`;return}
+    let cl='',sc='';
+    if(isReal){if(w!=null){cl=w==s?'w':'l';if(P.S[r][i]!=null)sc=w==s?need(r):P.S[r][i]}}
+    else if(w!=null){if(w==s){cl=rw?(rw.name==p.name?'ok':'bad'):'w';if(P.S[r][i]!=null)sc=need(r)+'-'+P.S[r][i];if(rw&&rw.name==p.name)sc=(sc?sc+' ':'')+'✓'}else cl='l'}
+    else if(rw){cl=rw.name==p.name?'auto':'l'}
+    h+=`<button class="pr ${cl}" data-r="${r}" data-i="${i}" data-s="${s}">${p.seed?`<span class="sd">${esc(p.seed)}</span>`:''}<span class="nm">${esc(p.name)}</span><span class="sc">${sc}</span></button>`});
+   h+='</div>'}});
+ if(q==4){const ch=winOf(k,6,0),x=2*(CW+G);h+=`<div class="champ" style="left:${x}px;top:${TOP+slot-40}px"><div class="k">${isReal?'World champion 2027':PEOPLE[k].n+"'s champion"}</div><div class="n">${ch?esc(ch.name):'To be decided'}</div></div>`}
+ return h+'</div></div>'}
+
+function scores(){const a=score("laurence"),b=score("manie");
+ const card=(k,s)=>`<div class="card" style="border-top:4px solid ${PEOPLE[k].c}"><h2>${PEOPLE[k].n}</h2><div class="big" style="color:${PEOPLE[k].c}">${s.pts}</div>
+ <div class="kv">Right picks<b>${s.ok} of ${s.done}</b></div><div class="kv">Exact scores<b>${s.ex}</b></div><div class="kv">Best possible<b>${s.max}</b></div>
+ <div class="chp">Champion: ${s.ch?esc(s.ch.name)+(s.alive?'':' (out)'):'not picked'}</div></div>`;
+ let lead=a.pts==b.pts?"All square":(a.pts>b.pts?"Laurence":"Manie")+" leads by "+Math.abs(a.pts-b.pts);
+ return`<div class="sc-wrap"><div style="font:700 26px/1.1 'Barlow Condensed',sans-serif;margin-bottom:10px">${lead}</div><div class="cards">${card("laurence",a)}${card("manie",b)}</div>
+ <table><thead><tr><th>Round</th><th>Pts each</th><th>Laurence</th><th>Manie</th></tr></thead><tbody>${RD.map((r,k)=>`<tr><td>${r.n}</td><td>${PTS[k]}</td><td>${a.by[k]}</td><td>${b.by[k]}</td></tr>`).join('')}</tbody></table>
+ <div class="how"><b style="color:var(--ink)">How it works</b><br>Pick a winner for every match, right through to the champion. Points: Round 1 = 1, Round 2 = 2, Round 3 = 4, Round 4 = 8, quarter-final = 16, semi-final = 32, final = 64. Exact set score = +1 bonus.<br>A Round 1 match locks when it's played. From Round 2 on, the whole round locks as soon as its first match is played, so fill in your bracket early.</div>
+ <div class="me">This phone is <b style="color:${me?PEOPLE[me].c:'#fff'}">${me?PEOPLE[me].n:'not set'}</b><button class="tb" id="bMe">Change</button></div></div>`}
+
+function render(){header();nav();note();document.getElementById('main').innerHTML=view=="scores"?scores():bracket();
+ const z=document.getElementById('bZoom');z.textContent=zoom?'Zoom in':'Zoom out';const bm=document.getElementById('bMe');if(bm)bm.onclick=()=>document.getElementById('who').classList.add('op')}
+
+/* sync */
+let pend={},busy=false,lastOk=0,timer=null;
+function setSync(s,t){document.getElementById('dot').style.background=s=="ok"?"#2fbf71":s=="busy"?"#ffd23f":"#ff6b81";document.getElementById('syncT').textContent=t}
+async function get(id){const r=await fetch(FS+id,{cache:"no-store"});if(r.status==404)return null;if(!r.ok)throw new Error(r.status);const j=await r.json();try{return JSON.parse(j.fields.data.stringValue)}catch(e){return null}}
+async function put(id,o){const r=await fetch(FS+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify(o)},updated:{timestampValue:new Date().toISOString()}}})});if(!r.ok)throw new Error(r.status)}
+function queue(id){pend[id]=1;cache();setSync("busy","Saving…");clearTimeout(timer);timer=setTimeout(flush,700)}
+async function flush(){for(const id of Object.keys(pend)){try{await put(id,D[id]);delete pend[id]}catch(e){setSync("bad","Not saved yet, will retry");setTimeout(flush,5000);return}}stamp()}
+function stamp(){lastOk=Date.now();setSync("ok","Synced "+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}
+async function fileResults(){try{const r=await fetch("results.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const f=await r.json();if(!valid(f))return false;let ch=false;
+ for(let r2=0;r2<7;r2++)for(let i=0;i<64>>r2;i++){if(f.W[r2][i]!=null&&(D.results.W[r2][i]!==f.W[r2][i]||(f.S[r2][i]!=null&&D.results.S[r2][i]!==f.S[r2][i]))){D.results.W[r2][i]=f.W[r2][i];D.results.S[r2][i]=f.S[r2][i];ch=true}}
+ if(ch){D.results.t=Date.now();queue("results")}return ch}catch(e){return false}}
+async function pull(){if(busy)return;busy=true;try{let ch=false;for(const id of ["results","laurence","manie"]){if(pend[id])continue;const o=await get(id);if(valid(o)&&(o.t||0)>=(D[id].t||0)&&JSON.stringify(o)!=JSON.stringify(D[id])){D[id]=o;ch=true}else if(!o&&id=="results"){await put(id,D.results)}}
+ if(await fileResults())ch=true;
+ if(ch){cache();if(!document.getElementById('sheet').classList.contains('op'))render()}stamp()}catch(e){setSync("bad","Offline, showing saved copy")}busy=false}
+setInterval(pull,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+
+/* interaction */
+const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)};
+function openSheet(id,r,i){cur={id,r,i};const k=id=="results"?"real":id,o=D[id],ps=players(k,r,i),w=o.W[r][i];
+ document.getElementById('shH').textContent=RD[r].n+" · best of "+RD[r].bo+(id=="results"?" · real result":" · your pick");
+ document.getElementById('shW').textContent=ps[w].name+" beats "+ps[1-w].name;
+ const n=need(r);let c='';for(let l=0;l<n;l++)c+=`<button class="chip ${o.S[r][i]===l?'on':''}" data-l="${l}">${n}-${l}</button>`;
+ document.getElementById('chips').innerHTML=c;document.getElementById('sheet').classList.add('op')}
+const closeSheet=()=>{document.getElementById('sheet').classList.remove('op');cur=null;render()};
+document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button.pr');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,s=+b.dataset.s;
+ let id;if(view=="real"){if(me!="laurence")return toast("Real results fill in automatically");id="results"}
+ else if(view==me){if(locked(r,i))return toast("Locked, this match or round has started");id=me}
+ else return toast("You can only change your own picks");
+ const o=D[id];if(o.W[r][i]!==s){o.W[r][i]=s;o.S[r][i]=null;clearUp(o,r,i);o.t=Date.now();queue(id)}render();openSheet(id,r,i)});
+document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||!cur)return;const o=D[cur.id];o.S[cur.r][cur.i]=+b.dataset.l;o.t=Date.now();queue(cur.id);closeSheet()});
+document.getElementById('shDone').onclick=closeSheet;
+document.getElementById('shClear').onclick=()=>{if(!cur)return;const o=D[cur.id];o.W[cur.r][cur.i]=null;o.S[cur.r][cur.i]=null;clearUp(o,cur.r,cur.i);o.t=Date.now();queue(cur.id);closeSheet()};
+document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b)return;view=b.dataset.v;document.getElementById('sheet').classList.remove('op');cur=null;render();scrollTo(0,0)});
+document.getElementById('qs').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;q=+b.dataset.q;render()});
+document.getElementById('bZoom').onclick=()=>{zoom=!zoom;render()};
+document.getElementById('who').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;me=b.dataset.me;try{localStorage.setItem(MK,me)}catch(x){}document.getElementById('who').classList.remove('op');view=me;render()});
+if(!me)document.getElementById('who').classList.add('op');else view=me;
+render();pull();
+}
+</script>
+</body>
+</html>
