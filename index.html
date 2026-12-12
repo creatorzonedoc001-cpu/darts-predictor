@@ -45,6 +45,14 @@ h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
 .rl span{display:block;font-weight:400;font-size:12px;color:var(--mut)}
 .mt{position:absolute;width:180px;border-radius:6px;overflow:hidden}
 .mt.lk{opacity:.8}
+.pr .tm{font-size:11px;font-weight:500;color:#9a92ad}
+.info .wh{font-size:12px;color:#3fd3e8;margin-bottom:4px}
+.today{max-width:1240px;margin:10px auto 0;padding:0 14px}
+.today .t{font-size:13px;color:var(--mut);margin-bottom:6px}.today .t b{color:var(--ink)}
+.today .row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.today button{flex:none;border:0;border-radius:8px;background:var(--row);padding:6px 10px;text-align:left;min-height:44px}
+.today .h{font-size:12px;color:#3fd3e8;font-weight:600}.today .m{font-size:14px;white-space:nowrap}
+.today button.dn{opacity:.7}.today button.dn .h{color:#2fbf71}
 .fd{position:relative;max-width:1240px;margin:8px auto 0;padding:0 14px}
 .fd input{width:100%;min-height:44px;border:0;border-radius:10px;background:var(--row);color:var(--ink);font:16px Barlow,sans-serif;padding:0 12px 0 38px}
 .fd .ic{position:absolute;left:26px;top:12px;color:var(--mut);pointer-events:none}
@@ -133,6 +141,7 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 </header>
 <nav class="views" id="views"></nav>
 <nav class="qs" id="qs"></nav>
+<div class="today" id="today"></div>
 <div class="fd" id="fd"><span class="ic" aria-hidden="true">&#128269;</span><input id="fq" type="search" placeholder="Find a player…" autocomplete="off" aria-label="Find a player"><div class="fr" id="fr"></div></div>
 <div class="note" id="note"></div>
 <div class="tools" id="tools"><button class="tb" id="bCheck">Check now</button><button class="tb" id="bLock" style="display:none"></button><button class="tb" id="bZoom">Zoom out</button></div>
@@ -231,6 +240,7 @@ function bracket(){const k=view,T=QT[q];document.documentElement.style.setProper
     if(isReal){if(w!=null){cl=w==s?'w':'l';if(P.S[r][i]!=null)sc=w==s?need(r):P.S[r][i];if(man&&w==s)sc=`<span class="mk">✎ </span>`+sc}}
     else if(jj2>=0){if(jj2==s){cl=rw?(rw.name==p.name?'ok':'bad'):'w';if(P.S[r][i]!=null)sc=need(r)+'-'+P.S[r][i];if(rw&&rw.name==p.name)sc=(sc?sc+' ':'')+'✓'}else cl='l'}
     else if(rw){cl=rw.name==p.name?'auto':'l'}
+    if(s==0&&!sc&&D.results.W[r][i]==null){const wh=when(r,i);if(wh)sc=`<span class="tm">${wh.short}</span>`}
     h+=`<button class="pr ${cl}" data-r="${r}" data-i="${i}" data-s="${s}">${p.seed?`<span class="sd">${esc(p.seed)}</span>`:''}<span class="nm">${esc(p.name)}</span><span class="sc">${sc}</span></button>`});
    if(pn&&jj2<0)h+=`<div class="pr t" style="height:22px;font-size:12px;color:#ff6b81">${view==me?"Your":PEOPLE[k].n+"'s"} pick: ${esc(pn)} ✗</div>`;
    h+='</div>'}});
@@ -247,7 +257,7 @@ function scores(){const a=score("laurence"),b=score("manie");
  <div class="how"><b style="color:var(--ink)">How it works</b><br>Pick a winner for every match, right through to the champion. Points: Round 1 = 1, Round 2 = 2, Round 3 = 4, Round 4 = 8, quarter-final = 16, semi-final = 32, final = 64. Exact set score = +1 bonus.<br>A Round 1 match locks when it's played. From Round 2 on, the whole round locks as soon as its first match is played, so fill in your bracket early.<br>If a player you picked loses, your bracket moves the real winner through and clears the later picks that had your player winning, so you can pick those again (as long as that round hasn't started).<br>When you are done, tap <b>Lock in my bracket</b> so you can't change a pick by accident.<br>Results load by themselves every hour while matches are on. For a fresh check straight away, open Scheduled in Claude and run Darts Predictor daily results.</div>
  <div class="me">This phone is <b style="color:${me?PEOPLE[me].c:'#fff'}">${me?PEOPLE[me].n:'not set'}</b><button class="tb" id="bMe">Change</button></div></div>`}
 
-function render(){header();nav();note();document.getElementById('main').innerHTML=view=="scores"?scores():bracket();
+function render(){header();nav();note();todayStrip();document.getElementById('main').innerHTML=view=="scores"?scores():bracket();
  const bl=document.getElementById('bLock');if(view==me&&me){bl.style.display='';bl.textContent=lockArm?'Tap again to unlock':(D[me].lk?'🔒 Locked in · Unlock':'🔓 Lock in my bracket');bl.style.background=D[me].lk?'#2fbf71':'';bl.style.color=D[me].lk?'#06240f':''}else bl.style.display='none';
  const rt=D.results.t;document.getElementById('upd').textContent=view=='scores'?'':'Results last updated '+(rt?new Date(rt).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–');
  const z=document.getElementById('bZoom');z.textContent=zoom?'Zoom in':'Zoom out';const bm=document.getElementById('bMe');if(bm)bm.onclick=()=>document.getElementById('who').classList.add('op')}
@@ -261,45 +271,68 @@ function queue(id){pend[id]=1;cache();setSync("busy","Saving…");clearTimeout(t
 async function flush(){for(const id of Object.keys(pend)){try{await put(id,D[id]);delete pend[id]}catch(e){setSync("bad","Not saved yet, will retry");setTimeout(flush,5000);return}}stamp()}
 function stamp(){lastOk=Date.now();setSync("ok","Synced "+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}
 let FILE=null;const official=(r,i)=>!!(FILE&&FILE.W[r][i]!=null);
+let SCH={};const ST={a:870,e:1260},WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function dayOf(ds,add){const[Y,M,Dd]=ds.split('-').map(Number);const t=new Date(Date.UTC(Y,M-1,Dd+(add||0)));return{w:WD[t.getUTCDay()],d:t.getUTCDate(),m:MO[t.getUTCMonth()]}}
+function when(r,i){const e=SCH[r+'-'+i];if(!e)return null;const st=ST[e.s],est=st+e.o*60,dy=dayOf(e.d),ny=est>=1440?dayOf(e.d,1):dy;
+ return{e,start:hm(st),est:hm(est),day:dy.w+' '+dy.d+' '+dy.m,short:ny.w+' '+hm(est),ses:e.s=='a'?'afternoon':'evening',n:e.o+1}}
+const todaySA=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Johannesburg'}).format(new Date());
+async function loadSched(){try{const r=await fetch("schedule.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();const m={};(j.matches||[]).forEach(e=>{m[e.r+'-'+e.i]=e});SCH=m;try{localStorage.setItem('wdc27p_sch',JSON.stringify(m))}catch(x){}}catch(e){}}
+try{SCH=JSON.parse(localStorage.getItem('wdc27p_sch'))||{}}catch(e){}
+const sur=n=>n?n.split(' ').slice(-1)[0]:'TBD';
+function todayStrip(){const el=document.getElementById('today');if(view=="scores"){el.innerHTML='';return}
+ const all=Object.values(SCH),td=todaySA();if(!all.length){el.innerHTML='';return}
+ const days=[...new Set(all.map(e=>e.d))].sort();let d=days.find(x=>x>=td);
+ if(!d){el.innerHTML='';return}
+ const list=all.filter(e=>e.d==d).sort((a,b)=>(a.s>b.s?1:a.s<b.s?-1:0)||a.o-b.o);
+ const dy=dayOf(d);el.innerHTML=`<div class="t"><b>${d==td?'Today':'Next: '+dy.w+' '+dy.d+' '+dy.m}</b> · times are South African</div><div class="row">`+list.map(e=>{const ps=players("real",e.r,e.i),w=D.results.W[e.r][e.i],wh=when(e.r,e.i);
+  const lbl=w!=null&&ps[w]?esc(sur(ps[w].name))+' won'+(D.results.S[e.r][e.i]!=null?' '+need(e.r)+'-'+D.results.S[e.r][e.i]:''):'~'+wh.est;
+  return`<button class="${w!=null?'dn':''}" data-r="${e.r}" data-i="${e.i}"><div class="h">${lbl}</div><div class="m">${esc(sur(ps[0]&&ps[0].name))} v ${esc(sur(ps[1]&&ps[1].name))}</div></button>`}).join('')+'</div>'}
 async function fileResults(){try{const r=await fetch("results.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const f=await r.json();if(!valid(f))return false;FILE=f;let ch=false;
  for(let r2=0;r2<7;r2++)for(let i=0;i<64>>r2;i++){if(f.W[r2][i]!=null&&(D.results.W[r2][i]!==f.W[r2][i]||(f.S[r2][i]!=null&&D.results.S[r2][i]!==f.S[r2][i]))){D.results.W[r2][i]=f.W[r2][i];D.results.S[r2][i]=f.S[r2][i];ch=true}}
  if(ch){D.results.t=Date.now();queue("results")}return ch}catch(e){return false}}
 async function pull(){if(busy)return;busy=true;try{let ch=false;for(const id of ["results","laurence","manie"]){if(pend[id])continue;const o=await get(id);if(valid(o)&&(o.t||0)>=(D[id].t||0)&&JSON.stringify(o)!=JSON.stringify(D[id])){D[id]=o;ch=true}else if(!o&&id=="results"){await put(id,D.results)}}
  if(await fileResults())ch=true;
+ await loadSched();
  if(ch){prep();cache();if(!document.getElementById('sheet').classList.contains('op'))render()}stamp()}catch(e){setSync("bad","Offline, showing saved copy")}busy=false}
 setInterval(pull,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
 
 /* interaction */
 const toast=t=>{const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2200)};
 function openSheet(id,r,i){cur={id,r,i};const k=id=="results"?"real":id,o=D[id],ps=players(k,r,i),w=o.W[r][i];
- document.getElementById('shH').textContent=RD[r].n+" · best of "+RD[r].bo+(id=="results"?" · real result":" · your pick");
+ const wh=when(r,i);document.getElementById('shH').textContent=RD[r].n+" · best of "+RD[r].bo+(id=="results"?" · real result":" · your pick")+(wh?" · "+wh.day+" ~"+wh.est+" SA":"");
  document.getElementById('shW').textContent=ps[w].name+" beats "+ps[1-w].name;
  const n=need(r);let c='';for(let l=0;l<n;l++)c+=`<button class="chip ${o.S[r][i]===l?'on':''}" data-l="${l}">${n}-${l}</button>`;
  document.getElementById('chips').innerHTML=c;document.getElementById('sheet').classList.add('op')}
 const closeSheet=()=>{document.getElementById('sheet').classList.remove('op');cur=null;render()};
 let infoAt=null;
-function showInfo(r,i,el){infoAt={r,i};const ps=players("real",r,i),w=D.results.W[r][i],l=D.results.S[r][i],wp=ps[w],lp=ps[1-w];
- document.getElementById('inH').textContent=RD[r].n+" · best of "+RD[r].bo+" sets";
+function showInfo(r,i,el){infoAt={r,i};const ps=players("real",r,i),w=D.results.W[r][i],l=D.results.S[r][i],wp=w!=null?ps[w]:null,lp=w!=null?ps[1-w]:null,wh=when(r,i);
+ document.getElementById('inH').innerHTML=esc(RD[r].n+" · best of "+RD[r].bo+" sets")+(wh?`<div class="wh">${wh.day} · ${wh.ses} session ${wh.start} · match ${wh.n}, around ${wh.est} (SA time)</div>`:`<div class="wh">${RD[r].d} · exact times to follow</div>`);
+ const st=document.getElementById('inS');
+ if(w==null){document.getElementById('inR').textContent=(ps[0]?ps[0].name:'To be decided')+' v '+(ps[1]?ps[1].name:'To be decided');st.innerHTML='<span class="st" style="background:#3a3050;color:#f4f1fa">Not played yet</span>';
+  document.getElementById('inP').innerHTML=["laurence","manie"].map(k=>{const n=D[k].W[r][i]!=null&&D[k].N?D[k].N[r][i]:null;return '<div class="pp"><b style="color:'+PEOPLE[k].c+'">'+PEOPLE[k].n+'</b>'+(n?esc(n)+(D[k].S[r][i]!=null?' '+need(r)+'-'+D[k].S[r][i]:''):'<span style="color:#9a92ad">no pick</span>')+'</div>'}).join('');
+  document.getElementById('inRm').style.display='none';placeInfo(el);return}
  document.getElementById('inR').textContent=wp.name+(l!=null?" "+need(r)+"-"+l+" ":" beat ")+lp.name;
- const off=official(r,i),st=document.getElementById('inS');st.innerHTML=off?'<span class="st" style="background:#2fbf71;color:#06240f">✓ Official result</span>':'<span class="st" style="background:#ffd23f;color:#120d1e">✎ Entered by Laurence · waiting for official check</span>';
+ const off=official(r,i);st.innerHTML=off?'<span class="st" style="background:#2fbf71;color:#06240f">✓ Official result</span>':'<span class="st" style="background:#ffd23f;color:#120d1e">✎ Entered by Laurence · waiting for official check</span>';
  document.getElementById('inP').innerHTML=["laurence","manie"].map(k=>{const pw=D[k].W[r][i];let t;
   if(pw==null)t='<span style="color:#9a92ad">no pick</span>';else{const pp=D[k].N&&D[k].N[r][i]?{name:D[k].N[r][i]}:null;if(!pp)t='<span style="color:#9a92ad">no pick</span>';else if(pp.name==wp.name){let g=PTS[r],ex=D[k].S[r][i]!=null&&D[k].S[r][i]===l;t='<span style="color:#2fbf71">✓ '+esc(pp.name)+(D[k].S[r][i]!=null?' '+need(r)+'-'+D[k].S[r][i]:'')+' · +'+(g+(ex?1:0))+'</span>'}else t='<span style="color:#ff6b81">✗ '+esc(pp.name)+'</span>'}
   return '<div class="pp"><b style="color:'+PEOPLE[k].c+'">'+PEOPLE[k].n+'</b>'+t+'</div>'}).join('');
- document.getElementById('inRm').style.display=(!off&&me=="laurence")?'':'none';
+ document.getElementById('inRm').style.display=(!off&&me=="laurence")?'':'none';placeInfo(el)}
+function placeInfo(el){
  document.getElementById('sheet').classList.remove('op');const bx=document.getElementById('info');bx.classList.add('op');
  const a=(el&&el.closest('.mt')||el).getBoundingClientRect(),W=bx.offsetWidth,H=bx.offsetHeight,vw=innerWidth,vh=innerHeight;
  let x=a.right+8;if(x+W>vw-8)x=Math.max(8,Math.min(a.left,vw-W-8));let y=x>=a.right?a.top:a.bottom+6;if(y+H>vh-8)y=x>=a.right?vh-H-8:a.top-H-6;bx.style.left=x+'px';bx.style.top=Math.max(8,y)+'px'}
 const closeInfo=()=>{document.getElementById('info').classList.remove('op');infoAt=null};
 document.addEventListener('click',e=>{if(!infoAt||e.target.closest('#info')||e.target.closest('button.pr'))return;closeInfo()});
 document.addEventListener('scroll',()=>{if(infoAt)closeInfo()},true);
-if(matchMedia('(hover:hover)').matches)document.getElementById('main').addEventListener('mouseover',e=>{if(cur)return;const b=e.target.closest('button.pr');if(b){const r=+b.dataset.r,i=+b.dataset.i;if(D.results.W[r][i]!=null){if(!infoAt||infoAt.r!=r||infoAt.i!=i)showInfo(r,i,b)}else if(infoAt)closeInfo()}else if(infoAt&&!e.target.closest('.mt'))closeInfo()});
+if(matchMedia('(hover:hover)').matches)document.getElementById('main').addEventListener('mouseover',e=>{if(cur)return;const b=e.target.closest('button.pr');if(b){const r=+b.dataset.r,i=+b.dataset.i;if(!infoAt||infoAt.r!=r||infoAt.i!=i)showInfo(r,i,b)}else if(infoAt&&!e.target.closest('.mt'))closeInfo()});
 document.getElementById('inRm').onclick=()=>{if(!infoAt)return;const o=D.results,{r,i}=infoAt;if(!confirm("Remove this result?"))return;o.W[r][i]=null;o.S[r][i]=null;clearUp(o,r,i);o.t=Date.now();queue("results");closeInfo();render()};
 document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button.pr');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,s=+b.dataset.s;
  if(D.results.W[r][i]!=null)return showInfo(r,i,b);
  closeInfo();
- let id;if(view=="real"){if(me!="laurence")return toast("Real results fill in automatically");id="results"}
- else if(view==me){if(D[me].lk)return toast("Your bracket is locked in. Tap Unlock to change it");if(locked(r,i))return toast("Locked, this match or round has started");id=me}
- else return toast("You can only change your own picks");
+ let id;if(view=="real"){if(me!="laurence")return showInfo(r,i,b);id="results"}
+ else if(view==me){if(D[me].lk)return toast("Your bracket is locked in. Tap Unlock to change it");if(locked(r,i))return showInfo(r,i,b);id=me}
+ else return showInfo(r,i,b);
  if(id!=="results"){const o=D[id],ps=players(id,r,i);if(!ps[s])return;const nm=ps[s].name;
   if(!(o.W[r][i]===s&&o.N[r][i]===nm)){const bak=JSON.stringify(o);o.W[r][i]=s;o.N[r][i]=nm;o.S[r][i]=null;const n=reconcile(id);
    if(n&&!confirm("Changing this pick also clears "+n+" later pick"+(n>1?"s":"")+" that depended on it. Continue?")){D[id]=JSON.parse(bak);render();return}
@@ -323,13 +356,16 @@ function findList(){const v=norm(document.getElementById('fq').value.trim()),fr=
 document.getElementById('fq').addEventListener('input',findList);
 document.getElementById('fq').addEventListener('focus',findList);
 document.addEventListener('click',e=>{if(!e.target.closest('#fd'))document.getElementById('fr').classList.remove('op')});
+function jump(r,i,qq,nm){q=qq;render();
+ const el=[...document.querySelectorAll(`button.pr[data-r="${r}"][data-i="${i}"]`)].find(x=>x.querySelector('.nm').textContent==nm)||document.querySelector(`button.pr[data-r="${r}"][data-i="${i}"]`);
+ if(el){const mt=el.closest('.mt');el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});mt.classList.add('flash');setTimeout(()=>mt.classList.remove('flash'),2600)}}
+document.getElementById('today').addEventListener('click',e=>{const b=e.target.closest('button[data-r]');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i;jump(r,i,r<=4?Math.floor(i/(16>>r)):4,'')});
 document.getElementById('fr').addEventListener('click',e=>{const b=e.target.closest('button[data-pos]');if(!b)return;const pos=+b.dataset.pos,w=where(pos),nm=DRAW[pos].name;
- document.getElementById('fr').classList.remove('op');document.getElementById('fq').value='';document.getElementById('fq').blur();q=w.qq;render();
- const el=[...document.querySelectorAll(`button.pr[data-r="${w.r}"][data-i="${w.i}"]`)].find(x=>x.querySelector('.nm').textContent==nm)||document.querySelector(`button.pr[data-r="${w.r}"][data-i="${w.i}"]`);
- if(el){const mt=el.closest('.mt');el.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});mt.classList.add('flash');setTimeout(()=>mt.classList.remove('flash'),2600)}});
+ document.getElementById('fr').classList.remove('op');document.getElementById('fq').value='';document.getElementById('fq').blur();jump(w.r,w.i,w.qq,nm)});
 let lockArm=false;document.getElementById('bLock').onclick=()=>{if(!me)return;const o=D[me];if(!o.lk){o.lk=true;o.t=Date.now();queue(me);toast('Bracket locked in');render();return}if(!lockArm){lockArm=true;render();setTimeout(()=>{lockArm=false;render()},3000);return}lockArm=false;o.lk=false;o.t=Date.now();queue(me);toast('Unlocked, you can change picks');render()};
 document.getElementById('bCheck').onclick=async()=>{const before=JSON.stringify(D);await pull();toast(JSON.stringify(D)==before?'Up to date':'New updates loaded');render()};
 document.getElementById('who').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;me=b.dataset.me;try{localStorage.setItem(MK,me)}catch(x){}document.getElementById('who').classList.remove('op');view=me;prep();render()});
+loadSched().then(()=>render());
 prep();
 if(!me)document.getElementById('who').classList.add('op');else view=me;
 render();pull();
