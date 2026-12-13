@@ -221,7 +221,7 @@ function nav(){document.getElementById('views').innerHTML=VIEWS.map(v=>`<button 
  document.getElementById('tools').style.display=view=="scores"?"none":"flex";document.getElementById('fd').style.display=view=="scores"?"none":""}
 function note(){const n=document.getElementById('note');
  if(view=="scores"){n.innerHTML="";return}
- if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · updated every hour while matches are on. Tap a played match to see the result. Tap a match that hasn't been played to add its result straight away (marked ✎ until the official check).":"<b>Real results</b> · updated every hour while matches are on.";
+ if(view=="real")n.innerHTML=me=="laurence"?"<b>Real results</b> · read from Wikipedia's results table every few minutes while the app is open. Tap a played match to see the result. Tap a match that hasn't been played to add its result straight away (marked ✎ until the official check).":"<b>Real results</b> · read from Wikipedia's results table every few minutes while the app is open.";
  else if(view==me)n.innerHTML="<b>Your picks</b> · tap who you think wins. <span style='color:#2fbf71'>Green</span> = right, <span style='color:#ff6b81'>red</span> = wrong. Grey italic = played before you picked. If your pick loses, the real winner moves through so you can re-pick.";
  else n.innerHTML=`<b>${PEOPLE[view].n}'s picks</b> · view only.`}
 
@@ -270,7 +270,20 @@ async function put(id,o){const r=await fetch(FS+id,{method:"PATCH",headers:{"Con
 function queue(id){pend[id]=1;cache();setSync("busy","Saving…");clearTimeout(timer);timer=setTimeout(flush,700)}
 async function flush(){for(const id of Object.keys(pend)){try{await put(id,D[id]);delete pend[id]}catch(e){setSync("bad","Not saved yet, will retry");setTimeout(flush,5000);return}}stamp()}
 function stamp(){lastOk=Date.now();setSync("ok","Synced "+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}
-let FILE=null;const official=(r,i)=>!!(FILE&&FILE.W[r][i]!=null);
+let FILE=null,WIKI=null,wikiAt=0;const official=(r,i)=>!!((FILE&&FILE.W[r][i]!=null)||(WIKI&&WIKI[r+'-'+i]));
+const nkey=t=>norm(String(t)).replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+function wikiRows(t){const out=[];for(const line of t.split('\n')){if(!/^\|\s*'''\d+'''/.test(line))continue;const c=line.split('||');const k=c.findIndex(x=>/\{\{dart score\|\d+\|\d+\}\}/.test(x));if(k<1)continue;
+ const m=c[k].match(/\{\{dart score\|(\d+)\|(\d+)\}\}/);const nm=x=>x.replace(/'''/g,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,'$1').replace(/<[^>]*>/g,'').replace(/\{\{[^}]*\}\}/g,'').replace(/[\d.]+\s*$/,'').replace(/\s+/g,' ').trim();
+ out.push({a:nm(c[k-1]),b:nm(c[k+1]||''),x:+m[1],y:+m[2]})}return out}
+function samePl(n,p){if(!p)return false;const a=nkey(n),b=nkey(p.name);if(a==b)return true;const A=a.split(' '),B=b.split(' ');return A[A.length-1]==B[B.length-1]&&A[0][0]==B[0][0]}
+async function wikiResults(force){if(!force&&Date.now()-wikiAt<120000)return false;wikiAt=Date.now();
+ try{const j=await fetch("https://en.wikipedia.org/w/api.php?action=parse&page=2027_PDC_World_Darts_Championship&prop=wikitext&format=json&origin=*",{cache:"no-store"}).then(r=>r.json());
+  const rows=wikiRows(j.parse.wikitext["*"]);const W2={};let ch=false;
+  for(let pass=0;pass<7;pass++){const PL=RD.map((x,r)=>Array.from({length:64>>r},(y,i)=>players("real",r,i)));for(const w of rows){for(let r=0;r<7;r++)for(let i=0;i<64>>r;i++){const ps=PL[r][i];if(!ps[0]||!ps[1])continue;
+   let s0=samePl(w.a,ps[0])&&samePl(w.b,ps[1])?0:samePl(w.a,ps[1])&&samePl(w.b,ps[0])?1:-1;if(s0<0)continue;
+   const sa=s0==0?w.x:w.y,sb=s0==0?w.y:w.x,nd=need(r);if(Math.max(sa,sb)!=nd)continue;const win=sa==nd?0:1,los=win==0?sb:sa;W2[r+'-'+i]=1;
+   if(D.results.W[r][i]!==win||D.results.S[r][i]!==los){if(D.results.W[r][i]!=null&&D.results.W[r][i]!==win)clearUp(D.results,r,i);D.results.W[r][i]=win;D.results.S[r][i]=los;ch=true}}}}
+  WIKI=W2;if(ch){D.results.t=Date.now();queue("results")}return ch}catch(e){return false}}
 let SCH={};const ST={a:870,e:1260},WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function dayOf(ds,add){const[Y,M,Dd]=ds.split('-').map(Number);const t=new Date(Date.UTC(Y,M-1,Dd+(add||0)));return{w:WD[t.getUTCDay()],d:t.getUTCDate(),m:MO[t.getUTCMonth()]}}
@@ -291,7 +304,9 @@ function todayStrip(){const el=document.getElementById('today');if(view=="scores
 async function fileResults(){try{const r=await fetch("results.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const f=await r.json();if(!valid(f))return false;FILE=f;let ch=false;
  for(let r2=0;r2<7;r2++)for(let i=0;i<64>>r2;i++){if(f.W[r2][i]!=null&&(D.results.W[r2][i]!==f.W[r2][i]||(f.S[r2][i]!=null&&D.results.S[r2][i]!==f.S[r2][i]))){D.results.W[r2][i]=f.W[r2][i];D.results.S[r2][i]=f.S[r2][i];ch=true}}
  if(ch){D.results.t=Date.now();queue("results")}return ch}catch(e){return false}}
+let pullForce=false;
 async function pull(){if(busy)return;busy=true;try{let ch=false;for(const id of ["results","laurence","manie"]){if(pend[id])continue;const o=await get(id);if(valid(o)&&(o.t||0)>=(D[id].t||0)&&JSON.stringify(o)!=JSON.stringify(D[id])){D[id]=o;ch=true}else if(!o&&id=="results"){await put(id,D.results)}}
+ if(await wikiResults(pullForce))ch=true;pullForce=false;
  if(await fileResults())ch=true;
  await loadSched();
  if(ch){prep();cache();if(!document.getElementById('sheet').classList.contains('op'))render()}stamp()}catch(e){setSync("bad","Offline, showing saved copy")}busy=false}
@@ -363,7 +378,7 @@ document.getElementById('today').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('fr').addEventListener('click',e=>{const b=e.target.closest('button[data-pos]');if(!b)return;const pos=+b.dataset.pos,w=where(pos),nm=DRAW[pos].name;
  document.getElementById('fr').classList.remove('op');document.getElementById('fq').value='';document.getElementById('fq').blur();jump(w.r,w.i,w.qq,nm)});
 let lockArm=false;document.getElementById('bLock').onclick=()=>{if(!me)return;const o=D[me];if(!o.lk){o.lk=true;o.t=Date.now();queue(me);toast('Bracket locked in');render();return}if(!lockArm){lockArm=true;render();setTimeout(()=>{lockArm=false;render()},3000);return}lockArm=false;o.lk=false;o.t=Date.now();queue(me);toast('Unlocked, you can change picks');render()};
-document.getElementById('bCheck').onclick=async()=>{const before=JSON.stringify(D);await pull();toast(JSON.stringify(D)==before?'No new results yet · last added '+(D.results.t?new Date(D.results.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'–'):'New results loaded');render()};
+document.getElementById('bCheck').onclick=async()=>{const before=JSON.stringify(D);pullForce=true;await pull();toast(JSON.stringify(D)==before?'No new results yet · last added '+(D.results.t?new Date(D.results.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'–'):'New results loaded');render()};
 document.getElementById('who').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;me=b.dataset.me;try{localStorage.setItem(MK,me)}catch(x){}document.getElementById('who').classList.remove('op');view=me;prep();render()});
 loadSched().then(()=>render());
 prep();
