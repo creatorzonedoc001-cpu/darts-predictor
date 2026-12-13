@@ -36,6 +36,12 @@ h1{font:700 30px/1.05 "Barlow Condensed",sans-serif;margin:0}
 .qs{display:flex;gap:6px;padding:0 12px 8px;position:sticky;top:60px;z-index:5;background:var(--bg);border-bottom:1px solid #2a2438}
 .qb{flex:1;border:0;border-radius:8px;min-height:38px;background:var(--row);font:600 15px "Barlow Condensed",sans-serif;color:var(--mut);border-bottom:3px solid var(--c)}
 .qb.on{background:var(--c);color:#120d1e}
+.qb.fv{flex:1.3;border-bottom-color:#f4f1fa}.qb.fv.on{background:#f4f1fa}
+.fwrap{overflow:auto;padding:8px 10px 40px}
+.fwrap svg{display:block;margin:0 auto;font-family:Barlow,system-ui,sans-serif}
+.fwrap [data-fq]{cursor:pointer}
+.empt{display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:1240px;margin:10px auto 0;padding:10px 14px;background:#2a1b33;border:1px solid #e2287a;border-radius:10px;font-size:14px}
+.empt button{border:0;border-radius:8px;min-height:40px;padding:0 12px;background:#e2287a;color:#120d1e;font:600 14px Barlow,sans-serif;flex:none}
 .note{max-width:1240px;margin:10px auto 0;padding:0 14px;font-size:14px;color:var(--mut)}
 .note b{color:var(--ac)}
 .wrap{overflow-x:auto;padding:8px 14px 40px}
@@ -144,7 +150,8 @@ th{color:var(--mut);font-weight:500;font-size:13px}
 <div class="today" id="today"></div>
 <div class="fd" id="fd"><span class="ic" aria-hidden="true">&#128269;</span><input id="fq" type="search" placeholder="Find a player…" autocomplete="off" aria-label="Find a player"><div class="fr" id="fr"></div></div>
 <div class="note" id="note"></div>
-<div class="tools" id="tools"><button class="tb" id="bCheck">Check now</button><button class="tb" id="bLock" style="display:none"></button><button class="tb" id="bZoom">Zoom out</button></div>
+<div id="empt"></div>
+<div class="tools" id="tools"><button class="tb" id="bFull" style="display:none">‹ Full view</button><button class="tb" id="bCheck">Check now</button><button class="tb" id="bLock" style="display:none"></button><button class="tb" id="bZoom">Zoom out</button></div>
 <div class="note" id="upd" style="margin-top:4px;font-size:13px"></div>
 <main id="main"></main>
 
@@ -172,7 +179,7 @@ const DRAW=[
 ].map(s=>{const[a,b]=s.split('|');return{seed:a,name:b}});
 const RD=[{n:"Round 1",bo:5,d:"11–19 Dec"},{n:"Round 2",bo:5,d:"20–23 Dec"},{n:"Round 3",bo:7,d:"27–29 Dec"},{n:"Round 4",bo:7,d:"29–30 Dec"},{n:"Quarter-final",bo:9,d:"1 Jan"},{n:"Semi-final",bo:11,d:"2 Jan"},{n:"Final",bo:13,d:"3 Jan"}];
 const PTS=[1,2,4,8,16,32,64];
-const QT=[{k:"Q1",c:"#e2287a"},{k:"Q2",c:"#3fd3e8"},{k:"Q3",c:"#ff8a3d"},{k:"Q4",c:"#9be15d"},{k:"Finals",c:"#ffd23f"}];
+const QT=[{k:"Sec 1",n:"Section 1",c:"#e2287a"},{k:"Sec 2",n:"Section 2",c:"#3fd3e8"},{k:"Sec 3",n:"Section 3",c:"#ff8a3d"},{k:"Sec 4",n:"Section 4",c:"#9be15d"},{k:"Finals",n:"Finals",c:"#ffd23f"}];
 const PEOPLE={laurence:{n:"Laurence",c:"#e2287a"},manie:{n:"Manie",c:"#3fd3e8"}};
 const VIEWS=[{k:"real",n:"Real"},{k:"laurence",n:"Laurence"},{k:"manie",n:"Manie"},{k:"scores",n:"Scores"}];
 const blank=()=>({W:RD.map((r,k)=>Array(64>>k).fill(null)),S:RD.map((r,k)=>Array(64>>k).fill(null)),t:0});
@@ -181,7 +188,7 @@ function seedReal(){const b=blank();PRE.forEach(([i,w,l])=>{b.W[0][i]=w;b.S[0][i
 function valid(o){return o&&Array.isArray(o.W)&&o.W.length==7&&o.W.every((a,k)=>Array.isArray(a)&&a.length==64>>k)&&Array.isArray(o.S)}
 
 let D={results:seedReal(),laurence:blank(),manie:blank()};
-let me=null,view="real",q=0,zoom=false,cur=null;
+let me=null,view="real",q=-1,zoom=false,fz=false,cur=null;
 const LK="wdc27p_cache",MK="wdc27p_me";
 try{const c=JSON.parse(localStorage.getItem(LK));if(c)for(const k in D)if(valid(c[k]))D[k]=c[k]}catch(e){}
 try{me=localStorage.getItem(MK)}catch(e){}
@@ -217,7 +224,7 @@ function header(){const a=score("laurence"),b=score("manie");
  document.getElementById('vs').innerHTML=["laurence","manie"].map((k,j)=>{const s=j?b:a,o=j?a:b;return`<div class="vp ${s.pts>o.pts?'lead':''}"><div class="n">${PEOPLE[k].n}${me==k?' (you)':''}${D[k].lk?' · 🔒 locked in':''}</div><div class="p" style="color:${PEOPLE[k].c}">${s.pts} pt${s.pts==1?'':'s'}</div></div>`}).join('')}
 function nav(){document.getElementById('views').innerHTML=VIEWS.map(v=>`<button class="vb ${v.k==view?'on':''}" data-v="${v.k}">${v.n}</button>`).join('');
  const qs=document.getElementById('qs');qs.style.display=view=="scores"?"none":"flex";
- qs.innerHTML=QT.map((x,k)=>`<button class="qb ${k==q?'on':''}" data-q="${k}" style="--c:${x.c}">${x.k}</button>`).join('');
+ qs.innerHTML=`<button class="qb fv ${q<0?'on':''}" data-q="-1">Full</button>`+QT.map((x,k)=>`<button class="qb ${k==q?'on':''}" data-q="${k}" style="--c:${x.c}">${x.k}</button>`).join('');
  document.getElementById('tools').style.display=view=="scores"?"none":"flex";document.getElementById('fd').style.display=view=="scores"?"none":""}
 function note(){const n=document.getElementById('note');
  if(view=="scores"){n.innerHTML="";return}
@@ -257,10 +264,50 @@ function scores(){const a=score("laurence"),b=score("manie");
  <div class="how"><b style="color:var(--ink)">How it works</b><br>Pick a winner for every match, right through to the champion. Points: Round 1 = 1, Round 2 = 2, Round 3 = 4, Round 4 = 8, quarter-final = 16, semi-final = 32, final = 64. Exact set score = +1 bonus.<br>A Round 1 match locks when it's played. From Round 2 on, the whole round locks as soon as its first match is played, so fill in your bracket early.<br>If a player you picked loses, your bracket moves the real winner through and clears the later picks that had your player winning, so you can pick those again (as long as that round hasn't started).<br>When you are done, tap <b>Lock in my bracket</b> so you can't change a pick by accident.<br>Results load by themselves every hour while matches are on. For a fresh check straight away, open Scheduled in Claude and run Darts Predictor daily results.</div>
  <div class="me">This phone is <b style="color:${me?PEOPLE[me].c:'#fff'}">${me?PEOPLE[me].n:'not set'}</b><button class="tb" id="bMe">Change</button></div></div>`}
 
-function render(){header();nav();note();todayStrip();document.getElementById('main').innerHTML=view=="scores"?scores():bracket();
+const secOf=(r,i)=>r<=4?Math.floor(i/(16>>r)):4;
+function shortN(n){const p=n.split(' ');const L=p.length;if(L>2&&/^(van|de|den|der)$/i.test(p[L-2]))return(L>3&&/^van$/i.test(p[L-3])?p.slice(L-3):p.slice(L-2)).join(' ');return p[L-1]}
+function emptyBar(){const el=document.getElementById('empt');if(view!=me||!me||view=="scores"){el.innerHTML='';return}
+ const o=D[me];let n=0;const secs=new Set();for(let r=0;r<7;r++)for(let i=0;i<64>>r;i++){if(o.W[r][i]==null&&!locked(r,i)){n++;secs.add(secOf(r,i))}}
+ if(!n){el.innerHTML='';return}const ss=[...secs].sort((a,b)=>a-b);
+ el.innerHTML=`<div class="empt"><span>You still have <b>${n}</b> match${n>1?'es':''} to pick in ${ss.map(x=>QT[x].n).join(', ')}.</span><button data-goq="${ss[0]}">Show me</button></div>`}
+function fullView(){const k=view,isReal=k=="real",P=isReal?D.results:D[k];
+ const W=1180,Y0=64,SL=30,BW=86,STP=96,BH=26,SC=["#e2287a","#3fd3e8","#ff8a3d","#9be15d"];
+ const cm={};const cen=(r,kk)=>{const key=r+'-'+kk;if(key in cm)return cm[key];return cm[key]=r==0?Y0+kk*SL+SL/2:(cen(r-1,2*kk)+cen(r-1,2*kk+1))/2};
+ let o='';
+ const box=(x,y,w,h,r,gi,col,qq)=>{const ps=players(k,r,gi),rw=D.results.W[r][gi]!=null?winOf("real",r,gi):null,pw=P.W[r][gi];
+  const pn=!isReal&&pw!=null&&P.N?P.N[r][gi]:null,lk=!isReal&&locked(r,gi);
+  let g=`<g data-fq="${qq}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#2a2438" stroke="${col}"${(!isReal&&pw==null&&!rw&&!lk)?' stroke-dasharray="4 3" stroke-opacity=".8"':''}/>`;
+  const rh=h/2;
+  for(let j=0;j<2;j++){const p=ps[j],ty=y+rh*j+rh/2+3.5;let t='—',fill='#5a5270',fw=400,bg='';
+   if(p){t=shortN(p.name);if(p.seed&&t.length<=10)t+=` (${p.seed})`;fill='#f4f1fa';fw=500;
+    if(isReal){const w=D.results.W[r][gi];if(w!=null){if(w==j){fw=700;fill='#fff';bg='#4a4160'}else fill='#6f6783'}}
+    else if(pn){if(pn==p.name){fw=700;if(rw){if(rw.name==p.name){bg='#2fbf71';fill='#06240f'}else{bg='#ff6b81';fill='#120d1e'}}else{bg='#e2287a';fill='#120d1e'}}else fill=rw?'#6f6783':'#bdb5cf'}
+    else if(rw){if(rw.name==p.name){fw=700;fill='#fff';bg='#4a4160'}else fill='#6f6783'}}
+   if(bg)g+=`<rect x="${x+1}" y="${y+1+rh*j}" width="${w-2}" height="${rh-2}" rx="3" fill="${bg}"/>`;
+   g+=`<text x="${x+5}" y="${ty}" font-size="${h>30?12:9.5}" font-weight="${fw}" fill="${fill}">${esc(t)}</text>`;
+   if(isReal&&D.results.W[r][gi]!=null&&D.results.S[r][gi]!=null&&p){const sc=D.results.W[r][gi]==j?need(r):D.results.S[r][gi];g+=`<text x="${x+w-5}" y="${ty}" text-anchor="end" font-size="${h>30?12:9.5}" font-weight="${fw}" fill="${fill}">${sc}</text>`}}
+  return g+'</g>'};
+ for(const mir of [0,1])for(let r=0;r<6;r++){const n=32>>r,x=mir?W-8-BW-r*STP:8+r*STP;
+  for(let kk=0;kk<n;kk++){const gi=kk+(mir?n:0),cy=cen(r,kk),sc=Math.floor(kk*(1<<r)/16)+(mir?2:0),col=SC[r<5?sc:0];
+   const colr=r==5?'#f4f1fa':col;o+=box(x,cy-BH/2,BW,BH,r,gi,colr,r<5?sc:4);
+   if(r<5&&kk%2==0){const c1=cy,c2=cen(r,kk+1),pc=cen(r+1,kk>>1);let xe,xm,xn;if(!mir){xe=x+BW;xm=xe+5;xn=8+(r+1)*STP}else{xe=x;xm=xe-5;xn=W-8-BW-(r+1)*STP+BW}
+    o+=`<path d="M${xe} ${c1}H${xm}V${c2}H${xe}M${xm} ${pc}H${xn}" fill="none" stroke="${col}" stroke-opacity=".7"/>`}}}
+ const fy=cen(5,0),lx=8+5*STP+BW,rx=W-8-BW-5*STP;
+ o+=`<path d="M${lx} ${fy}H${W/2-54}M${rx} ${fy}H${W/2+54}" stroke="#ffd23f" stroke-width="1.5"/>`;
+ o+=`<text x="${W/2}" y="${fy-40}" text-anchor="middle" font-size="15" font-weight="700" fill="#ffd23f">FINAL · 3 Jan</text>`+box(W/2-54,fy-20,108,40,6,0,'#ffd23f',4);
+ const ch=winOf(k,6,0);o+=`<text x="${W/2}" y="${fy+44}" text-anchor="middle" font-size="12" font-weight="600" fill="#ffd23f">${ch?'Champion: '+esc(ch.name):'Champion'}</text>`;
+ ['Round 1','Round 2','Round 3','Round 4','Quarter-final','Semi-final'].forEach((t,r)=>{o+=`<text x="${8+r*STP+BW/2}" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#f4f1fa">${t}</text><text x="${W-8-BW/2-r*STP}" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="#f4f1fa">${t}</text>`});
+ [0,1,2,3].forEach(i=>{const x=i<2?8+3*STP+BW/2:W-8-3*STP-BW/2,y=Y0+(i%2==0?2:18)*SL;o+=`<g data-fq="${i}"><rect x="${x-52}" y="${y-15}" width="104" height="24" rx="12" fill="#120d1e" stroke="${SC[i]}"/><text x="${x}" y="${y+2}" text-anchor="middle" font-size="13" font-weight="700" fill="${SC[i]}">${QT[i].n} ›</text></g>`});
+ const ttl=isReal?'Real results':PEOPLE[k].n+"'s picks";
+ o+=`<text x="${W/2}" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#f4f1fa">${ttl} · tap a section to zoom in</text>`;
+ const H=Y0+32*SL+16;
+ const leg=isReal?'':`<div style="max-width:1180px;margin:0 auto 8px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#d9d3e6"><span><b style="color:#2fbf71">■</b> Right</span><span><b style="color:#ff6b81">■</b> Wrong</span><span><b style="color:#e2287a">■</b> Picked, not played yet</span><span style="color:#9a92ad">Dashed box = no pick yet</span></div>`;
+ return `<div class="fwrap">${leg}<svg viewBox="0 0 ${W} ${H}" style="width:${fz?W+'px':'100%'};max-width:${fz?'none':W+'px'}" role="img" aria-label="Full tournament bracket"><rect width="${W}" height="${H}" rx="14" fill="#120d1e"/>${o}</svg></div>`}
+function render(){header();nav();note();todayStrip();emptyBar();document.getElementById('main').innerHTML=view=="scores"?scores():(q<0?fullView():bracket());
+ document.getElementById('bFull').style.display=(view!="scores"&&q>=0)?'':'none';
  const bl=document.getElementById('bLock');if(view==me&&me){bl.style.display='';bl.textContent=lockArm?'Tap again to unlock':(D[me].lk?'🔒 Locked in · Unlock':'🔓 Lock in my bracket');bl.style.background=D[me].lk?'#2fbf71':'';bl.style.color=D[me].lk?'#06240f':''}else bl.style.display='none';
  const rt=D.results.t;document.getElementById('upd').textContent=view=='scores'?'':'Results last updated '+(rt?new Date(rt).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–');
- const z=document.getElementById('bZoom');z.textContent=zoom?'Zoom in':'Zoom out';const bm=document.getElementById('bMe');if(bm)bm.onclick=()=>document.getElementById('who').classList.add('op')}
+ const z=document.getElementById('bZoom');z.textContent=q<0?(fz?'Fit to screen':'Bigger names'):(zoom?'Zoom in':'Zoom out');const bm=document.getElementById('bMe');if(bm)bm.onclick=()=>document.getElementById('who').classList.add('op')}
 
 /* sync */
 let pend={},busy=false,lastOk=0,timer=null;
@@ -342,7 +389,7 @@ document.addEventListener('click',e=>{if(!infoAt||e.target.closest('#info')||e.t
 document.addEventListener('scroll',()=>{if(infoAt)closeInfo()},true);
 if(matchMedia('(hover:hover)').matches)document.getElementById('main').addEventListener('mouseover',e=>{if(cur)return;const b=e.target.closest('button.pr');if(b){const r=+b.dataset.r,i=+b.dataset.i;if(!infoAt||infoAt.r!=r||infoAt.i!=i)showInfo(r,i,b)}else if(infoAt&&!e.target.closest('.mt'))closeInfo()});
 document.getElementById('inRm').onclick=()=>{if(!infoAt)return;const o=D.results,{r,i}=infoAt;if(!confirm("Remove this result?"))return;o.W[r][i]=null;o.S[r][i]=null;clearUp(o,r,i);o.t=Date.now();queue("results");closeInfo();render()};
-document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button.pr');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,s=+b.dataset.s;
+document.getElementById('main').addEventListener('click',e=>{const fq=e.target.closest('[data-fq]');if(fq){q=+fq.dataset.fq;render();scrollTo(0,0);return}const b=e.target.closest('button.pr');if(!b)return;const r=+b.dataset.r,i=+b.dataset.i,s=+b.dataset.s;
  if(D.results.W[r][i]!=null)return showInfo(r,i,b);
  closeInfo();
  let id;if(view=="real"){if(me!="laurence")return showInfo(r,i,b);id="results"}
@@ -358,7 +405,9 @@ document.getElementById('shDone').onclick=closeSheet;
 document.getElementById('shClear').onclick=()=>{if(!cur)return;const o=D[cur.id];o.W[cur.r][cur.i]=null;o.S[cur.r][cur.i]=null;if(cur.id!=='results'){o.N[cur.r][cur.i]=null;reconcile(cur.id)}else clearUp(o,cur.r,cur.i);o.t=Date.now();queue(cur.id);closeSheet()};
 document.getElementById('views').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b)return;view=b.dataset.v;document.getElementById('sheet').classList.remove('op');document.getElementById('info').classList.remove('op');cur=null;render();scrollTo(0,0)});
 document.getElementById('qs').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b)return;q=+b.dataset.q;render()});
-document.getElementById('bZoom').onclick=()=>{zoom=!zoom;render()};
+document.getElementById('bZoom').onclick=()=>{if(q<0)fz=!fz;else zoom=!zoom;render()};
+document.getElementById('bFull').onclick=()=>{q=-1;render();scrollTo(0,0)};
+document.getElementById('empt').addEventListener('click',e=>{const b=e.target.closest('button[data-goq]');if(!b)return;q=+b.dataset.goq;render();scrollTo(0,0)});
 const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function where(pos){const k=view=="scores"?"real":view,nm=DRAW[pos].name;let R=0,I=pos>>1;
  for(let r=1;r<7;r++){const i=pos>>(r+1),ps=players(k,r,i);if(ps.some(p=>p&&p.name==nm)){R=r;I=i}else break}
