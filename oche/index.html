@@ -207,6 +207,8 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 textarea.fb{width:100%;min-height:120px;border:1px solid #3a3050;border-radius:10px;background:#1c1530;color:var(--ink);font:16px Barlow,sans-serif;padding:10px}
 .setrow{display:flex;justify-content:space-between;align-items:center;background:#1c1530;border-radius:10px;padding:10px 12px;margin-bottom:6px;gap:10px}
 .toast{bottom:calc(90px + env(safe-area-inset-bottom))!important}
+.cc{font-size:11px;color:#9a92ad;font-weight:500;margin-left:5px;letter-spacing:.3px}.pr.w .cc{color:#5a5270}.pr.ok .cc{color:#0b4a23}.hero .cc{color:#ffd6e6}
+.chips2{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}.chips2 button{border:0;border-radius:14px;padding:5px 12px;font-size:13px;font-weight:600;background:#2a2438;color:#f4f1fa;min-height:32px}.chips2 button.on{background:#fff;color:#120d1e}
 .beta{font-size:12px;font-weight:700;background:#3fd3e8;color:#120d1e;border-radius:5px;padding:1px 6px;vertical-align:middle}
 </style>
 </head>
@@ -279,6 +281,18 @@ if(!PEOPLE[me])me=null;
 const cache=()=>{try{localStorage.setItem(LK,JSON.stringify(D))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const need=r=>(RD[r].bo+1)/2;
+let CTY={"Beau Greaves":"ENG","Lisa Ashton":"ENG","Ryuta Arihara":"JPN","Motomu Sakai":"JPN","Christian Perez":"PHI","Haruki Muramatsu":"JPN","Lok Yin Lee":"HKG","Adam Sevada":"USA","David Cameron":"CAN","Jesus Salate":"ARG","Brody Klinge":"AUS","Ben Robb":"NZL","Mal Cuming":"AUS"};
+try{Object.assign(CTY,JSON.parse(localStorage.getItem('oche_cty'))||{})}catch(e){}
+const cty=n=>n?(CTY[n]||''):'';
+const ctag=n=>{const c=cty(n);return c?`<span class="cc">${c}</span>`:''};
+function parseCty(t){const nn=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim();
+ const idx={};DRAW.forEach(p=>{idx[nn(p.name)]=p.name;const w=nn(p.name).split(' ');idx['~'+w[0][0]+' '+w[w.length-1]]=p.name});
+ const look=raw=>{const k=nn(raw);if(idx[k])return idx[k];const w=k.split(' ');return idx['~'+(w[0]||' ')[0]+' '+w[w.length-1]]||null};
+ let n=0;const put=(name,code)=>{const p=look(name);if(p&&/^[A-Z]{3}$/.test(code)&&CTY[p]!==code){CTY[p]=code;n++}};
+ let m;const fa=/\{\{\s*flagathlete\s*\|\s*\[\[([^\]|]+)(?:\|([^\]]*))?\]\]\s*\|\s*([A-Z]{3})/gi;while((m=fa.exec(t)))put(m[2]||m[1],m[3].toUpperCase());
+ for(const line of t.split('\n')){if(!/\{\{\s*(flagicon|flag|flagu|flagcountry|flagdeco)\s*\|/i.test(line))continue;
+  for(const cell of line.split(/\|\||\n\|/)){const f=cell.match(/\{\{\s*(?:flagicon|flag|flagu|flagcountry|flagdeco)\s*\|\s*([A-Za-z]{3})\b/);if(!f)continue;const ls=[...cell.matchAll(/\[\[([^\]|]+)(?:\|([^\]]*))?\]\]/g)];for(const l of ls)put(l[2]||l[1],f[1].toUpperCase())}}
+ if(n){try{localStorage.setItem('oche_cty',JSON.stringify(CTY))}catch(e){}}return n}
 
 function players(k,r,i){return r==0?[DRAW[i*2],DRAW[i*2+1]]:[winOf(k,r-1,i*2),winOf(k,r-1,i*2+1)]}
 function winOf(k,r,i){const ps=players(k,r,i),w=D[k=="real"?"results":k].W[r][i];
@@ -331,7 +345,7 @@ function bracket(){const k=view,T=QT[q];document.documentElement.style.setProper
     else if(jj2>=0){if(jj2==s){cl=rw?(rw.name==p.name?'ok':'bad'):'w';if(P.S[r][i]!=null)sc=need(r)+'-'+P.S[r][i];if(rw&&rw.name==p.name)sc=(sc?sc+' ':'')+'✓'}else cl='l'}
     else if(rw){cl=rw.name==p.name?'auto':'l'}
     if(s==0&&!sc&&D.results.W[r][i]==null){const wh=when(r,i);if(wh)sc=`<span class="tm">${wh.short}</span>`}
-    h+=`<button class="pr ${cl}" data-r="${r}" data-i="${i}" data-s="${s}">${p.seed?`<span class="sd">${esc(p.seed)}</span>`:''}<span class="nm">${esc(p.name)}</span><span class="sc">${sc}</span></button>`});
+    h+=`<button class="pr ${cl}" data-r="${r}" data-i="${i}" data-s="${s}">${p.seed?`<span class="sd">${esc(p.seed)}</span>`:''}<span class="nm">${esc(p.name)}${ctag(p.name)}</span><span class="sc">${sc}</span></button>`});
    if(pn&&jj2<0)h+=`<div class="pr t" style="height:22px;font-size:12px;color:#ff6b81">${view==me?"Your":PEOPLE[k].n+"'s"} pick: ${esc(pn)} ✗</div>`;
    h+='</div>'}});
  if(q==4){const ch=winOf(k,6,0),x=2*(CW+G);h+=`<div class="champ" style="left:${x}px;top:${TOP+slot-40}px"><div class="k">${isReal?'World champion 2027':PEOPLE[k].n+"'s champion"}</div><div class="n">${ch?esc(ch.name):'To be decided'}</div></div>`}
@@ -408,7 +422,7 @@ function wikiRows(t){const out=[];for(const line of t.split('\n')){if(!/^\|\s*''
 function samePl(n,p){if(!p)return false;const a=nkey(n),b=nkey(p.name);if(a==b)return true;const A=a.split(' '),B=b.split(' ');return A[A.length-1]==B[B.length-1]&&A[0][0]==B[0][0]}
 async function wikiResults(force){if(!force&&Date.now()-wikiAt<120000)return false;wikiAt=Date.now();
  try{const j=await fetch("https://en.wikipedia.org/w/api.php?action=parse&page=2027_PDC_World_Darts_Championship&prop=wikitext&format=json&origin=*",{cache:"no-store"}).then(r=>r.json());
-  const rows=wikiRows(j.parse.wikitext["*"]);const W2={};let ch=false;
+  const rows=wikiRows(j.parse.wikitext["*"]);if(parseCty(j.parse.wikitext["*"]))setTimeout(refresh,0);const W2={};let ch=false;
   for(let pass=0;pass<7;pass++){const PL=RD.map((x,r)=>Array.from({length:64>>r},(y,i)=>players("real",r,i)));for(const w of rows){for(let r=0;r<7;r++)for(let i=0;i<64>>r;i++){const ps=PL[r][i];if(!ps[0]||!ps[1])continue;
    let s0=samePl(w.a,ps[0])&&samePl(w.b,ps[1])?0:samePl(w.a,ps[1])&&samePl(w.b,ps[0])?1:-1;if(s0<0)continue;
    const sa=s0==0?w.x:w.y,sb=s0==0?w.y:w.x,nd=need(r);if(Math.max(sa,sb)!=nd)continue;const win=sa==nd?0:1,los=win==0?sb:sa;W2[r+'-'+i]=1;
@@ -498,7 +512,7 @@ function where(pos){const k=view=="scores"?"real":view,nm=DRAW[pos].name;let R=0
  return{r:R,i:I,qq:R<=4?pos>>5:4,opp:opp?opp.name:"to be decided",out,won:!!(rw&&rw.name==nm)}}
 function findList(){const v=norm(document.getElementById('fq').value.trim()),fr=document.getElementById('fr');if(v.length<2){fr.classList.remove('op');return}
  const hits=[];DRAW.forEach((p,pos)=>{if(norm(p.name).split(' ').some(w=>w.startsWith(v))||norm(p.name).includes(v))hits.push(pos)});
- fr.innerHTML=hits.length?hits.slice(0,8).map(pos=>{const p=DRAW[pos],w=where(pos);return`<button data-pos="${pos}"><div class="a">${esc(p.name)}${p.seed?' ('+esc(p.seed)+')':''}${w.out?'<span class="out">out</span>':''}</div><div class="b">${QT[w.qq].k} · ${RD[w.r].n} ${w.won?'beat':w.out?'lost to':'v'} ${esc(w.opp)}</div></button>`}).join(''):'<div class="none">No player found</div>';
+ fr.innerHTML=hits.length?hits.slice(0,8).map(pos=>{const p=DRAW[pos],w=where(pos);return`<button data-pos="${pos}"><div class="a">${esc(p.name)}${p.seed?' ('+esc(p.seed)+')':''}${ctag(p.name)}${w.out?'<span class="out">out</span>':''}</div><div class="b">${QT[w.qq].k} · ${RD[w.r].n} ${w.won?'beat':w.out?'lost to':'v'} ${esc(w.opp)}</div></button>`}).join(''):'<div class="none">No player found</div>';
  fr.classList.add('op')}
 document.getElementById('fq').addEventListener('input',findList);
 document.getElementById('fq').addEventListener('focus',findList);
@@ -538,15 +552,15 @@ function played(r,i){return D.results.W[r][i]!=null}
 function nextMatch(){const now=Date.now();return schList().find(e=>!played(e.r,e.i)&&tOf(e)>now-45*60000)}
 function resultsList(){const out=[];for(let r=6;r>=0;r--)for(let i=0;i<64>>r;i++){if(!played(r,i))continue;const e=SCH[r+'-'+i];out.push({r,i,e,t:e?tOf(e):Date.now()+r*1e9})}return out.sort((a,b)=>b.t-a.t)}
 function resCard(o,head){const ps=pl(o.r,o.i),w=D.results.W[o.r][o.i],l=D.results.S[o.r][o.i],wp=ps[w],lp=ps[1-w];if(!wp||!lp)return'';
- return`<button class="rcd" data-go="predict" data-view="real" data-q="${o.r<=4?Math.floor(o.i/(16>>o.r)):4}"><div class="h">${head}</div><div class="a"><span>${esc(sur(wp.name))}</span><span>${need(o.r)}</span></div><div class="b"><span>${esc(sur(lp.name))}</span><span>${l!=null?l:''}</span></div></button>`}
+ return`<button class="rcd" data-go="predict" data-view="real" data-q="${o.r<=4?Math.floor(o.i/(16>>o.r)):4}"><div class="h">${head}</div><div class="a"><span>${esc(sur(wp.name))}${ctag(wp.name)}</span><span>${need(o.r)}</span></div><div class="b"><span>${esc(sur(lp.name))}${ctag(lp.name)}</span><span>${l!=null?l:''}</span></div></button>`}
 function mrow(e){const ps=pl(e.r,e.i),w=D.results.W[e.r][e.i],wh=when(e.r,e.i),now=Date.now(),t=tOf(e);
- const a=ps[0]?esc(ps[0].name):'TBD',b=ps[1]?esc(ps[1].name):'TBD';
+ const a=ps[0]?esc(ps[0].name)+ctag(ps[0].name):'TBD',b=ps[1]?esc(ps[1].name)+ctag(ps[1].name):'TBD';
  if(w!=null){const l=D.results.S[e.r][e.i];return`<button class="mrow dn" data-info="${e.r}-${e.i}"><div class="tm">Done</div><div class="nm"><span class="${w==0?'':'l'}">${a}</span><br><span class="${w==1?'':'l'}">${b}</span></div><div class="rt">${w==0?need(e.r)+'–'+(l??''):(l??'')+'–'+need(e.r)}</div></button>`}
  const on=t<=now&&now-t<75*60000;return`<button class="mrow ${on?'now':''}" data-info="${e.r}-${e.i}"><div class="tm">${on?'ON':wh.est}</div><div class="nm">${a}<br>${b}</div>${on?'<span class="tag" style="background:#2fbf71;color:#06240f" data-go="follow">Follow ›</span>':''}</button>`}
 
 /* HOME */
 function home(){const n=nextMatch(),now=Date.now();let hero='';
- if(n){const ps=pl(n.r,n.i),wh=when(n.r,n.i),t=tOf(n),dl=t-now;hero=`<button class="hero" data-info="${n.r}-${n.i}"><div class="t"><span>NEXT MATCH · ${RD[n.r].n}</span><span>${dl<0?'should be on now':wh.day}</span></div><div class="m"><div class="p">${esc(ps[0]?ps[0].name:'TBD')}${ps[0]&&ps[0].seed?`<small>seed ${esc(ps[0].seed)}</small>`:''}</div><div class="c"><b>~${wh.est}</b><span>${dl>0?'in '+ago(dl):'now'}</span></div><div class="p" style="text-align:right">${esc(ps[1]?ps[1].name:'TBD')}${ps[1]&&ps[1].seed?`<small>seed ${esc(ps[1].seed)}</small>`:''}</div></div></button>`}
+ if(n){const ps=pl(n.r,n.i),wh=when(n.r,n.i),t=tOf(n),dl=t-now;hero=`<button class="hero" data-info="${n.r}-${n.i}"><div class="t"><span>NEXT MATCH · ${RD[n.r].n}</span><span>${dl<0?'should be on now':wh.day}</span></div><div class="m"><div class="p">${esc(ps[0]?ps[0].name:'TBD')}<small>${[ps[0]&&cty(ps[0].name),ps[0]&&ps[0].seed?'seed '+esc(ps[0].seed):''].filter(Boolean).join(' · ')}</small></div><div class="c"><b>~${wh.est}</b><span>${dl>0?'in '+ago(dl):'now'}</span></div><div class="p" style="text-align:right">${esc(ps[1]?ps[1].name:'TBD')}<small>${[ps[1]&&cty(ps[1].name),ps[1]&&ps[1].seed?'seed '+esc(ps[1].seed):''].filter(Boolean).join(' · ')}</small></div></div></button>`}
  else{const nr=RD.findIndex((x,r)=>D.results.W[r].some(v=>v==null));hero=`<div class="hero"><div class="t"><span>NEXT UP</span></div><div class="m"><div class="p">${nr>=0?RD[nr].n+'<small>'+RD[nr].d+' · times to follow</small>':'Tournament finished'}</div></div></div>`}
  const td=todaySA(),days=[...new Set(Object.values(SCH).map(e=>e.d))].sort();const d=days.find(x=>x>=td);
  let d2=days.filter(x=>x>=td).find(x=>schList().some(e=>e.d==x&&!played(e.r,e.i)));const tl=d2?schList().filter(e=>e.d==d2&&!played(e.r,e.i)):[];const dy2=d2?dayOf(d2):null;const dy=d?dayOf(d):null;
@@ -571,18 +585,19 @@ function home(){const n=nextMatch(),now=Date.now();let hero='';
  <div style="height:12px"></div></div>`}
 
 /* RESULTS */
-let rq='';
-function results(){const L=resultsList();const f=x=>{if(!rq)return true;const ps=pl(x.r,x.i);return ps.some(p=>p&&norm(p.name).includes(norm(rq)))};
+let rq='',rcc='';
+function results(){const L=resultsList();const f=x=>{const ps=pl(x.r,x.i);if(rcc&&!ps.some(p=>p&&cty(p.name)==rcc))return false;if(!rq)return true;return ps.some(p=>p&&norm(p.name).includes(norm(rq)))};
  const groups={};L.filter(f).forEach(o=>{const k=o.e?o.e.d+'|'+o.e.s:'R'+o.r;(groups[k]=groups[k]||[]).push(o)});
  const keys=Object.keys(groups).sort((a,b)=>{const ta=groups[a][0].t,tb=groups[b][0].t;return tb-ta});
  const html=keys.map(k=>{const g=groups[k],o=g[0];const h=o.e?`${dayOf(o.e.d).w} ${dayOf(o.e.d).d} ${dayOf(o.e.d).m} · ${o.e.s=='a'?'afternoon':'evening'}`:RD[o.r].n;
   return`<div class="day">${h}</div><div class="lst">${g.sort((a,b)=>b.t-a.t).map(o=>{const ps=pl(o.r,o.i),w=D.results.W[o.r][o.i],l=D.results.S[o.r][o.i];const wp=ps[w],lp=ps[1-w];
-  return`<button class="mrow" data-info="${o.r}-${o.i}"><div class="nm"><b>${esc(wp?wp.name:'')}</b><br><span class="l">${esc(lp?lp.name:'')}</span></div><div class="rt">${need(o.r)}–${l??'?'}</div>${official(o.r,o.i)?'':'<span class="tag">✎</span>'}</button>`}).join('')}</div>`}).join('');
+  return`<button class="mrow" data-info="${o.r}-${o.i}"><div class="nm"><b>${esc(wp?wp.name:'')}</b>${wp?ctag(wp.name):''}<br><span class="l">${esc(lp?lp.name:'')}</span>${lp?ctag(lp.name):''}</div><div class="rt">${need(o.r)}–${l??'?'}</div>${official(o.r,o.i)?'':'<span class="tag">✎</span>'}</button>`}).join('')}</div>`}).join('');
  const keep=document.activeElement&&document.activeElement.id=='rqi';
- $('pg-results').innerHTML=`<div class="ph"><div class="k">World Championship · ${L.length} played · winners on top</div><h1>Results</h1></div><div class="box"><input id="rqi" class="srch" type="search" placeholder="Search a player…" value="${esc(rq)}" aria-label="Search a player">${html||'<div class="msg">No results yet</div>'}
+ $('pg-results').innerHTML=`<div class="ph"><div class="k">World Championship · ${L.length} played · winners on top</div><h1>Results</h1></div><div class="box"><input id="rqi" class="srch" type="search" placeholder="Search a player…" value="${esc(rq)}" aria-label="Search a player"><div class="chips2">${['','RSA',...[...new Set(L.flatMap(o=>pl(o.r,o.i).map(p=>p&&cty(p.name))).filter(c=>c&&c!='RSA'))].sort()].slice(0,10).map(c=>`<button class="${rcc==c?'on':''}" data-rcc="${c}">${c||'All'}</button>`).join('')}</div>${html||'<div class="msg">No results yet</div>'}
  <div class="row2" style="margin-top:14px"><button class="btn" id="rCheck">Check for new results</button></div><div class="msg">Last result added ${D.results.t?new Date(D.results.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'–'}</div></div>`;
  if(keep){const i=$('rqi');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
 document.addEventListener('input',e=>{if(e.target.id=='rqi'){rq=e.target.value;results()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rcc]');if(!b)return;rcc=b.dataset.rcc;results()});
 document.addEventListener('click',async e=>{if(e.target.id=='rCheck'||e.target.id=='hCheck'){const before=JSON.stringify(D.results);pullForce=true;await pull();toast(JSON.stringify(D.results)==before?'No new results yet':'New results loaded');refresh()}});
 /* match info from anywhere */
 document.addEventListener('click',e=>{if(page=='predict')return;if(e.target.closest('[data-go]'))return;const b=e.target.closest('[data-info]');if(!b)return;const[r,i]=b.dataset.info.split('-').map(Number);e.stopPropagation();showInfo(r,i,b)},true);
@@ -842,7 +857,7 @@ function previews(){const now=Date.now();let up=schList().filter(e=>!played(e.r,
  const cards=up.map(u=>{const ps=pl(u.r,u.i);if(!ps[0]||!ps[1])return'';const o=odds(ps[0],ps[1]),wh=u.e?when(u.r,u.i):null;const pa=pathOf(ps[0]),pb=pathOf(ps[1]);
   const picks=['laurence','manie'].map(k=>{const n=D[k].W[u.r][u.i]!=null&&D[k].N?D[k].N[u.r][u.i]:null;return`<span style="color:${PEOPLE[k].c}">${PEOPLE[k].n}: ${n?esc(sur(n)):'no pick'}</span>`}).join(' · ');
   return`<div style="background:#1c1530;border-radius:12px;padding:12px 14px"><div style="font-size:13px;color:#9a92ad">${RD[u.r].n}${wh?' · '+wh.day+' ~'+wh.est+' SA':' · '+RD[u.r].d}</div>
-  <div style="display:flex;justify-content:space-between;font:700 21px 'Barlow Condensed',sans-serif;margin:4px 0"><span>${esc(ps[0].name)}${ps[0].seed?' ('+esc(ps[0].seed)+')':''}</span><span style="text-align:right">${esc(ps[1].name)}${ps[1].seed?' ('+esc(ps[1].seed)+')':''}</span></div>
+  <div style="display:flex;justify-content:space-between;font:700 21px 'Barlow Condensed',sans-serif;margin:4px 0"><span>${esc(ps[0].name)}${ps[0].seed?' ('+esc(ps[0].seed)+')':''}${ctag(ps[0].name)}</span><span style="text-align:right">${esc(ps[1].name)}${ps[1].seed?' ('+esc(ps[1].seed)+')':''}${ctag(ps[1].name)}</span></div>
   <div style="display:flex;height:28px;border-radius:8px;overflow:hidden;font-weight:700;font-size:15px;color:#120d1e"><div style="width:${o}%;background:#e2287a;display:flex;align-items:center;padding-left:8px;min-width:44px">${o}%</div><div style="flex:1;background:#3fd3e8;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;min-width:44px">${100-o}%</div></div>
   ${pa.length||pb.length?`<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#d9d3e6;margin-top:6px"><span>${pa.join('<br>')||'–'}</span><span style="text-align:right">${pb.join('<br>')||'–'}</span></div>`:''}
   <div style="font-size:13px;margin-top:6px">${picks}</div></div>`}).join('');
@@ -852,6 +867,7 @@ function previews(){const now=Date.now();let up=schList().filter(e=>!played(e.r,
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem('oche_lang',LANG)}catch(x){}location.reload()});
 
 loadNews();setInterval(loadNews,600000);
+fetch('../countries.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){Object.assign(CTY,j);try{localStorage.setItem('oche_cty',JSON.stringify(CTY))}catch(e){}refresh()}}).catch(()=>{});
 loadSched().then(()=>refresh());
 prep();
 if(me)view=me;
