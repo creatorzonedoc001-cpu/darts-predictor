@@ -859,6 +859,7 @@ bnav();
 {let pinS=null;try{pinS=localStorage.getItem(PK)}catch(e){}
  if(!me){go('home');$('who').classList.add('op')}
  else if(pinS&&pinS!='none'){go('pin');pinScreen()}
+ else if(!pinS){pinStep='new';pinBuf=[];go('pin');pinScreen()}
  else go('home');}
 pull();
 }
