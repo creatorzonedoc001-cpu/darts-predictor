@@ -549,7 +549,7 @@ function home(){const n=nextMatch(),now=Date.now();let hero='';
  if(n){const ps=pl(n.r,n.i),wh=when(n.r,n.i),t=tOf(n),dl=t-now;hero=`<button class="hero" data-info="${n.r}-${n.i}"><div class="t"><span>NEXT MATCH · ${RD[n.r].n}</span><span>${dl<0?'should be on now':wh.day}</span></div><div class="m"><div class="p">${esc(ps[0]?ps[0].name:'TBD')}${ps[0]&&ps[0].seed?`<small>seed ${esc(ps[0].seed)}</small>`:''}</div><div class="c"><b>~${wh.est}</b><span>${dl>0?'in '+ago(dl):'now'}</span></div><div class="p" style="text-align:right">${esc(ps[1]?ps[1].name:'TBD')}${ps[1]&&ps[1].seed?`<small>seed ${esc(ps[1].seed)}</small>`:''}</div></div></button>`}
  else{const nr=RD.findIndex((x,r)=>D.results.W[r].some(v=>v==null));hero=`<div class="hero"><div class="t"><span>NEXT UP</span></div><div class="m"><div class="p">${nr>=0?RD[nr].n+'<small>'+RD[nr].d+' · times to follow</small>':'Tournament finished'}</div></div></div>`}
  const td=todaySA(),days=[...new Set(Object.values(SCH).map(e=>e.d))].sort();const d=days.find(x=>x>=td);
- const tl=d?schList().filter(e=>e.d==d):[];const dy=d?dayOf(d):null;
+ let d2=days.filter(x=>x>=td).find(x=>schList().some(e=>e.d==x&&!played(e.r,e.i)));const tl=d2?schList().filter(e=>e.d==d2&&!played(e.r,e.i)):[];const dy2=d2?dayOf(d2):null;const dy=d?dayOf(d):null;
  const a=score("laurence"),b=score("manie");
  const rl=resultsList().slice(0,4);
  $('pg-home').innerHTML=`<div class="ph"><div class="k">${dayOf(td).w} ${dayOf(td).d} ${dayOf(td).m} · SA time <span class="beta">TEST</span></div><h1>Hello${me?', '+PEOPLE[me].n:''}</h1></div><div class="box">${hero}
@@ -561,10 +561,10 @@ function home(){const n=nextMatch(),now=Date.now();let hero='';
  <button data-go="results">${svgI('res','#3fd3e8')}Results</button>
  <button data-go="news">${svgI('fb','#9be15d')}News</button>
  <button data-go="games">${svgI('more','#ff8a3d')}Home games</button>
- <button data-go="previews">${svgI('table','#e2287a')}Previews</button></div>
+ <button data-go="previews">${svgI('table','#e2287a')}Oche Odds</button></div>
  <div class="sec"><h2>Laurence v Manie</h2><button data-go="predict" data-view="scores">Table ›</button></div>
  <div class="pts"><div><div class="n">Laurence</div><b style="color:#e2287a">${a.pts} pts</b></div><div><div class="n">Manie</div><b style="color:#3fd3e8">${b.pts} pts</b></div></div>
- ${tl.length?`<div class="sec"><h2>${d==td?'Today':'Next day: '+dy.w+' '+dy.d+' '+dy.m}</h2><button data-go="cal">All ›</button></div><div class="lst">${tl.map(mrow).join('')}</div>`:''}
+ ${tl.length?`<div class="sec"><h2>${d2==td?'Still to play today':'Next: '+dy2.w+' '+dy2.d+' '+dy2.m}</h2><button data-go="cal">All ›</button></div><div class="lst">${tl.map(mrow).join('')}</div>`:''}
  ${rl.length?`<div class="sec"><h2>Latest results</h2><button data-go="results">All ›</button></div><div class="rc">${rl.map(o=>resCard(o,RD[o.r].n+(o.e?' · '+dayOf(o.e.d).w+' '+dayOf(o.e.d).d+' '+dayOf(o.e.d).m:''))).join('')}</div>`:''}
  ${(()=>{const n=NEWS.find(it=>approved(it)&&!hiddenN(it));const dr=me=='laurence'?NEWS.filter(it=>!approved(it)&&!hiddenN(it)).length:0;return n||dr?`<div class="sec"><h2>News</h2><button data-go="news">All ›</button></div>${dr?`<button class="mrow" data-go="news" style="border-color:#ffd23f"><div class="nm">${dr} article${dr>1?'s':''} waiting for your approval</div><span class="tag">Check</span></button>`:''}${n?`<button class="rcd" data-go="news" style="width:100%;margin-top:6px"><div class="h">${esc(n.src)} · ${esc(n.date)}</div><div style="font:700 19px/1.15 'Barlow Condensed',sans-serif">${esc(n.title)}</div></button>`:''}`:''})()}
  <div class="row2" style="margin-top:14px"><button class="btn" data-go="feedback">Send feedback</button><button class="btn" data-go="settings">Settings</button></div>
@@ -632,7 +632,7 @@ document.addEventListener('click',e=>{if(page!='pin')return;
 function enterApp(){pinStep=null;pinBuf=[];go('home')}
 
 /* MORE */
-function more(){const items=[['Follow along','#2fbf71','follow'],['News','#3fd3e8','news'],['Previews','#ffd23f','previews'],['Home games','#ff8a3d','games'],['Feedback','#9be15d','feedback'],['Settings','#3fd3e8','settings'],['Calendar','#ffd23f','cal'],['Results','#ff8a3d','results']];
+function more(){const items=[['Follow along','#2fbf71','follow'],['News','#3fd3e8','news'],['Oche Odds','#ffd23f','previews'],['Home games','#ff8a3d','games'],['Feedback','#9be15d','feedback'],['Settings','#3fd3e8','settings'],['Calendar','#ffd23f','cal'],['Results','#ff8a3d','results']];
  const S=Math.min(340,innerWidth-36),c=S/2,R=c-2;let s=`<circle cx="${c}" cy="${c}" r="${R}" fill="#0b0814"/>`;
  items.forEach(([t,col,g],i)=>{const a1=i*45-22.5,a2=a1+45,[x,y]=P2(c,c,R*.6,i*45),[pg,vw]=g.split('|');
   s+=`<g data-go="${pg}" ${vw?`data-view="${vw}"`:''} role="button" aria-label="${t}">`+wedge(c,c,R*.86,R*.97,a1,a2,col)+wedge(c,c,R*.3,R*.86,a1,a2,i%2==0?'#1e1a26':'#2a2438')+(t.includes(' ')?`<text x="${x.toFixed(1)}" y="${(y-3).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="${col}"><tspan x="${x.toFixed(1)}">${t.split(' ')[0]}</tspan><tspan x="${x.toFixed(1)}" dy="17">${t.split(' ')[1]}</tspan></text>`:`<text x="${x.toFixed(1)}" y="${(y+5).toFixed(1)}" text-anchor="middle" font-size="${t.length>8?14:16}" font-weight="700" fill="${col}">${t}</text>`)+'</g>'});
@@ -831,7 +831,7 @@ function news(){const isL=me=='laurence';const live=NEWS.filter(it=>approved(it)
  $('pg-news').innerHTML=`<div class="ph"><div class="k">Written with AI, checked by Laurence</div><h1>${T('News')}</h1></div><div class="box"><div class="lst">
  ${drafts.length?`<div class="day" style="color:#ffd23f">Waiting for your approval (${drafts.length})</div>`+drafts.map(it=>card(it,1)).join(''):''}
  ${live.length?'<div class="day">Latest</div>'+live.map(it=>card(it,0)).join(''):`<div class="msg">No news yet${isL?'':' · Laurence approves each article first'}</div>`}</div>
- <button class="btn c" data-go="previews" style="width:100%;margin-top:12px">Match previews with Oche Odds ›</button></div>`}
+ <button class="btn c" data-go="previews" style="width:100%;margin-top:12px">Oche Odds: match previews ›</button></div>`}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-nok],[data-nno]');if(!a||me!='laurence')return;const o=D.laurence;if(a.dataset.nok){o.ok=[...(o.ok||[]),a.dataset.nok];toast('Approved · Manie can see it now')}else{o.no=[...(o.no||[]),a.dataset.nno];toast('Hidden')}o.t=Date.now();queue('laurence');news()});
 /* Oche Odds: seed rating + results so far */
 function rating(p){if(!p)return 1450;let r=p.seed?1500+(33-+p.seed)*9:1450;for(let rr=0;rr<7;rr++)for(let i=0;i<64>>rr;i++){const w=D.results.W[rr][i];if(w==null)continue;const ps=pl(rr,i);const k=ps.findIndex(x=>x&&x.name==p.name);if(k<0)continue;const l=D.results.S[rr][i];if(w==k)r+=30+(need(rr)-(l||0))*8;else r-=20}return r}
@@ -846,7 +846,7 @@ function previews(){const now=Date.now();let up=schList().filter(e=>!played(e.r,
   <div style="display:flex;height:28px;border-radius:8px;overflow:hidden;font-weight:700;font-size:15px;color:#120d1e"><div style="width:${o}%;background:#e2287a;display:flex;align-items:center;padding-left:8px;min-width:44px">${o}%</div><div style="flex:1;background:#3fd3e8;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;min-width:44px">${100-o}%</div></div>
   ${pa.length||pb.length?`<div style="display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#d9d3e6;margin-top:6px"><span>${pa.join('<br>')||'–'}</span><span style="text-align:right">${pb.join('<br>')||'–'}</span></div>`:''}
   <div style="font-size:13px;margin-top:6px">${picks}</div></div>`}).join('');
- $('pg-previews').innerHTML=`<div class="ph"><div class="k">Oche Odds · our win chance, just for fun</div><h1>${T('Previews')}</h1></div><div class="box"><div class="lst">${cards||'<div class="msg">No upcoming matches</div>'}</div><div class="msg" style="text-align:left;margin-top:10px">Oche Odds come from seeding and results in this tournament so far. Not betting advice. Head-to-head records and form come in the full version.</div></div>`}
+ $('pg-previews').innerHTML=`<div class="ph"><div class="k">Oche Odds · our win chance, just for fun</div><h1>Oche Odds</h1></div><div class="box"><div class="lst">${cards||'<div class="msg">No upcoming matches</div>'}</div><div class="msg" style="text-align:left;margin-top:10px">Oche Odds come from seeding and results in this tournament so far. Not betting advice. Head-to-head records and form come in the full version.</div></div>`}
 
 /* --- language setting --- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem('oche_lang',LANG)}catch(x){}location.reload()});
