@@ -363,7 +363,7 @@ document.getElementById('today').addEventListener('click',e=>{const b=e.target.c
 document.getElementById('fr').addEventListener('click',e=>{const b=e.target.closest('button[data-pos]');if(!b)return;const pos=+b.dataset.pos,w=where(pos),nm=DRAW[pos].name;
  document.getElementById('fr').classList.remove('op');document.getElementById('fq').value='';document.getElementById('fq').blur();jump(w.r,w.i,w.qq,nm)});
 let lockArm=false;document.getElementById('bLock').onclick=()=>{if(!me)return;const o=D[me];if(!o.lk){o.lk=true;o.t=Date.now();queue(me);toast('Bracket locked in');render();return}if(!lockArm){lockArm=true;render();setTimeout(()=>{lockArm=false;render()},3000);return}lockArm=false;o.lk=false;o.t=Date.now();queue(me);toast('Unlocked, you can change picks');render()};
-document.getElementById('bCheck').onclick=async()=>{const before=JSON.stringify(D);await pull();toast(JSON.stringify(D)==before?'Up to date':'New updates loaded');render()};
+document.getElementById('bCheck').onclick=async()=>{const before=JSON.stringify(D);await pull();toast(JSON.stringify(D)==before?'No new results yet · last added '+(D.results.t?new Date(D.results.t).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'–'):'New results loaded');render()};
 document.getElementById('who').addEventListener('click',e=>{const b=e.target.closest('button[data-me]');if(!b)return;me=b.dataset.me;try{localStorage.setItem(MK,me)}catch(x){}document.getElementById('who').classList.remove('op');view=me;prep();render()});
 loadSched().then(()=>render());
 prep();
