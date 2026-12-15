@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n10",
+"date": "16 Dec",
+"status": "draft",
+"src": "ESPN",
+"title": "Debutant Joe Hunt knocks out fifth seed Clayton",
+"body": "Jonny Clayton is out after a 3-2 first-round defeat to World Championship debutant Joe Hunt.",
+"url": "https://www.espn.co.uk/darts/story/_/id/50789996/world-darts-championship-live-first-round-updates-jonny-clayton"
+},
+{
+"id": "n11",
+"date": "16 Dec",
+"status": "draft",
+"src": "PDC",
+"title": "Searle edges Sykes in a round-one classic",
+"body": "Ryan Searle won the deciding leg against the throw to beat Tom Sykes 3-2, after Sykes missed six match darts. The pair set a record for the most 180s in a first-round match.",
+"url": "https://www.pdc.tv/news/2026/december/15/2026-27-paddy-power-world-darts-championship---day-five-latest/"
+},
+{
+"id": "n12",
+"date": "16 Dec",
+"status": "draft",
+"src": "Dave",
+"title": "17-year-old Archie Self wins on debut",
+"body": "Teenager Archie Self beat Cristo Reyes 3-1, and Charlie Manby edged James Hurrell 3-2 in their grudge match.",
+"url": "https://dave.sport/news/darts-news-today-15-december-2026/"
+},
+{
 "id": "n8",
 "date": "15 Dec",
 "status": "draft",
