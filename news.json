@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n13",
+"date": "17 Dec",
+"status": "draft",
+"src": "PDC",
+"title": "Humphries starts with a 3-0, Gawlas knocks out Rock",
+"body": "Luke Humphries opened his title bid by beating Owen Bates 3-0, while 13th seed Josh Rock lost 3-1 to Adam Gawlas.",
+"url": "https://www.pdc.tv/news/2026/december/16/2026-27-paddy-power-world-darts-championship---day-six-latest/"
+},
+{
+"id": "n14",
+"date": "17 Dec",
+"status": "draft",
+"src": "Sky Sports",
+"title": "Van Barneveld through, Springer survives",
+"body": "Raymond van Barneveld beat Gemma Hayter 3-1, and Niko Springer needed a deciding set to get past debutant Tom Bissell.",
+"url": "https://www.skysports.com/darts/news/13622245/world-darts-championship-2027-schedule-fixtures-results-and-order-of-play-from-alexandra-palace-as-luke-littler-defends-title"
+},
+{
+"id": "n15",
+"date": "17 Dec",
+"status": "draft",
+"src": "Dartsnews.com",
+"title": "Heta hangs on after Ostlund fightback",
+"body": "Damon Heta let a two-set lead slip against Swedish debutant Anton Ostlund before winning the deciding set 3-2.",
+"url": "https://dartsnews.com/pdc/darts-isnt-everything-damon-heta-battles-through-world-darts-championship-scare-with-wife-back-home-in-australia"
+},
+{
 "id": "n10",
 "date": "16 Dec",
 "status": "draft",
