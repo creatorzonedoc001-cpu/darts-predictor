@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n16",
+"date": "18 Dec",
+"status": "draft",
+"src": "ESPN",
+"title": "Third seed Price knocked out by Raymond Smith",
+"body": "World No. 3 Gerwyn Price is out in the first round after a 3-2 defeat to Australia's Raymond Smith, only weeks after winning the Grand Slam.",
+"url": "https://www.espn.co.uk/darts/story/_/id/50810010/world-darts-championship-live-first-round-gerwyn-price-ricky-evans"
+},
+{
+"id": "n17",
+"date": "18 Dec",
+"status": "draft",
+"src": "Dave",
+"title": "South Africa's van Staden pushes Dirk all the way",
+"body": "Debutant Rudie van Staden lost 3-1 to Dirk van Duijvenbode, who now plays an all-Dutch second-round tie against Raymond van Barneveld.",
+"url": "https://dave.sport/news/darts-news-today-17-december-2026"
+},
+{
+"id": "n18",
+"date": "18 Dec",
+"status": "draft",
+"src": "PDC",
+"title": "Bunting hits seven 180s in win over Sakai",
+"body": "Stephen Bunting beat Motomu Sakai 3-0 with seven maximums, after surviving nine set darts in the opening set.",
+"url": "https://www.pdc.tv/news/2026/december/17/2026-27-paddy-power-world-darts-championship-day-seven-latest"
+},
+{
 "id": "n13",
 "date": "17 Dec",
 "status": "draft",
