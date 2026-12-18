@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n19",
+"date": "19 Dec",
+"status": "draft",
+"src": "Sky Sports",
+"title": "Two-time champion Wright knocked out",
+"body": "Peter Wright lost 3-1 to Henry Coates in the first round, while Japan's Ryuta Arihara beat Brendan Dolan 3-2.",
+"url": "https://www.skysports.com/darts/news/13622245/world-darts-championship-2027-schedule-fixtures-results-and-order-of-play-from-alexandra-palace-as-luke-littler-defends-title"
+},
+{
+"id": "n20",
+"date": "19 Dec",
+"status": "draft",
+"src": "Dartsnews.com",
+"title": "Van Gerwen starts with a whitewash",
+"body": "Michael van Gerwen beat Jose Marques 3-0, Keane Barry got past Fallon Sherrock 3-1 and Cam Crabtree whitewashed Mickey Mansell.",
+"url": "https://dartsnews.com/pdc/pdc-world-darts-championship-2027-results-schedule-draw-and-format"
+},
+{
+"id": "n21",
+"date": "19 Dec",
+"status": "draft",
+"src": "Dartsnews.com",
+"title": "Evans lands a 170 in his Christmas comeback",
+"body": "Ricky Evans did his usual festive walk-on and beat Darryl Pilgrim 3-0, including a 170 checkout, to set up a meeting with Jermaine Wattimena.",
+"url": "https://dartsnews.com/pdc/live-world-darts-championship-2027-thursday-17-december-evening-session"
+},
+{
 "id": "n16",
 "date": "18 Dec",
 "status": "draft",
