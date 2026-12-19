@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n22",
+"date": "20 Dec",
+"status": "draft",
+"src": "Dave",
+"title": "Aspinall averages 104.56 in opening win",
+"body": "Nathan Aspinall beat Jimmy van Schie 3-1 with eight 180s and now meets Callan Rydz in round two.",
+"url": "https://dave.sport/news/nathan-aspinall-van-schie-result/"
+},
+{
+"id": "n23",
+"date": "20 Dec",
+"status": "draft",
+"src": "PDC",
+"title": "India's Nitin Kumar stuns De Decker",
+"body": "Nitin Kumar came through a deciding set to beat Mike De Decker 3-2, while Ricardo Pietreczko whitewashed Daniel Klose.",
+"url": "https://www.pdc.tv/news/2026/december/19/2026-27-paddy-power-world-darts-championship---day-nine-latest/"
+},
+{
+"id": "n24",
+"date": "20 Dec",
+"status": "draft",
+"src": "Dave",
+"title": "Noppert survives, Chisnall ends Ashton's run",
+"body": "Danny Noppert needed a deciding set to beat Brayden Hall, and Dave Chisnall beat Lisa Ashton 3-0.",
+"url": "https://dave.sport/news/world-darts-results-19-december-2026/"
+},
+{
 "id": "n19",
 "date": "19 Dec",
 "status": "draft",
