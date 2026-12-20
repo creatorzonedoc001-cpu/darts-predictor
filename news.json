@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n25",
+"date": "21 Dec",
+"status": "draft",
+"src": "Flashscore",
+"title": "Greaves fights back to stun Clemens",
+"body": "Beau Greaves came from two sets down to beat Gabriel Clemens 3-2 and now meets debutant Jack Drayton in round three.",
+"url": "https://www.flashscore.co.uk/news/pdc-world-darts-championship-live-day-10-scores-highlights-updates/ELo1hKcl/"
+},
+{
+"id": "n26",
+"date": "21 Dec",
+"status": "draft",
+"src": "ESPN",
+"title": "Littler cruises, Williams knocks out Cullen",
+"body": "Luke Littler beat Adam Sevada 3-0 and will face Scott Williams, who whitewashed seed Joe Cullen.",
+"url": "https://www.espn.com/darts/story/_/id/50838436/world-darts-championship-live-updates-beau-greaves-luke-littler"
+},
+{
+"id": "n27",
+"date": "21 Dec",
+"status": "draft",
+"src": "Darts Planet TV",
+"title": "Drayton's dream debut rolls on",
+"body": "20-year-old Jack Drayton twice came from behind to beat Jeffrey de Graaf 3-2 with a 99 average.",
+"url": "https://dartsplanet.tv/2027-world-darts-championship-day-ten-beau-greaves/"
+},
+{
 "id": "n22",
 "date": "20 Dec",
 "status": "draft",
