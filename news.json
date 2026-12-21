@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n28",
+"date": "22 Dec",
+"status": "draft",
+"src": "Dartsnews",
+"title": "Rydz knocks out Aspinall",
+"body": "Two days after his 104 average, ninth seed Nathan Aspinall lost 3-1 to Callan Rydz, who also beat him at the 2022 World Championship.",
+"url": "https://dartsnews.com/pdc/world-darts-championship-two-days-after-career-best-display-nathan-aspinall-falls-to-callan-rydz-as-17-year-old-archie-self-wins-five-set-thriller"
+},
+{
+"id": "n29",
+"date": "22 Dec",
+"status": "draft",
+"src": "Dartsnews",
+"title": "17-year-old Archie Self into round three",
+"body": "Debutant Archie Self beat Joe Hunt in a deciding set, so his run carries on after Christmas.",
+"url": "https://dartsnews.com/pdc/world-darts-championship-two-days-after-career-best-display-nathan-aspinall-falls-to-callan-rydz-as-17-year-old-archie-self-wins-five-set-thriller"
+},
+{
+"id": "n30",
+"date": "22 Dec",
+"status": "draft",
+"src": "PDC",
+"title": "Edhouse stuns O'Connor, Cross cruises",
+"body": "Ritchie Edhouse beat William O'Connor 3-2, Rob Cross whitewashed Ricardo Pietreczko and Luke Humphries beat Bradley Brooks 3-0.",
+"url": "https://www.pdc.tv/news/2026/december/21/2026-27-paddy-power-world-darts-championship---day-11-latest/"
+},
+{
 "id": "n25",
 "date": "21 Dec",
 "status": "draft",
