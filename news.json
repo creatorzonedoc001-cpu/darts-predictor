@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n31",
+"date": "23 Dec",
+"status": "draft",
+"src": "ESPN",
+"title": "Birthday boy Anderson routs Michael Smith",
+"body": "Gary Anderson beat Michael Smith 3-0 in about 16 minutes on his birthday, losing only one leg.",
+"url": "https://www.espn.com/darts/story/_/id/50861734/gary-anderson-michael-smith-world-darts-championship"
+},
+{
+"id": "n32",
+"date": "23 Dec",
+"status": "draft",
+"src": "Dartsnews",
+"title": "Van Barneveld and Van Veen through",
+"body": "Raymond van Barneveld beat Dirk van Duijvenbode 3-1, and Gian van Veen hit ten 180s in a 3-0 win over Henry Coates.",
+"url": "https://dartsnews.com/pdc/world-darts-championship-gary-anderson-and-raymond-van-barneveld-give-darts-old-guard-a-night-to-savour-as-ross-smith-and-van-veen-make-statement-ally-pally-wins"
+},
+{
+"id": "n33",
+"date": "23 Dec",
+"status": "draft",
+"src": "Darts Corner",
+"title": "Hood knocks out Noppert again",
+"body": "Justin Hood beat 15th seed Danny Noppert 3-1, beating him at the World Championship for a second year running.",
+"url": "https://www.dartscorner.co.uk/blogs/news/darts-results-world-championship-2026-27-2026-12-22"
+},
+{
 "id": "n28",
 "date": "22 Dec",
 "status": "draft",
