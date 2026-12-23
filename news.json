@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n34",
+"date": "24 Dec",
+"status": "draft",
+"src": "Darts World",
+"title": "Hopp destroys 11th seed Nijman",
+"body": "Max Hopp beat Wessel Nijman 3-0 with a 100.64 average, and Cam Crabtree knocked out Ryan Searle 3-1.",
+"url": "https://dartsworld.com/2026/12/van-gerwen-remains-on-course-as-more-seeds-depart-before-christmas/"
+},
+{
+"id": "n35",
+"date": "24 Dec",
+"status": "draft",
+"src": "Darts Planet TV",
+"title": "Chisnall ends round two by beating Heta",
+"body": "Dave Chisnall came from a set down to beat Damon Heta 3-1 in the last match before the Christmas break.",
+"url": "https://dartsplanet.tv/2027-world-darts-championship-day-13-max-hopp/"
+},
+{
+"id": "n36",
+"date": "24 Dec",
+"status": "draft",
+"src": "Globe TV",
+"title": "Van Gerwen holds off Barry",
+"body": "Michael van Gerwen beat Keane Barry 3-1 and meets Ryan Joyce in round three after Christmas.",
+"url": "https://globetv.app/news/van-gerwen-holds-off-barry-fightback-to-set-up-joyce-meeting-at-ally-pally-6b2c458123923"
+},
+{
 "id": "n31",
 "date": "23 Dec",
 "status": "draft",
