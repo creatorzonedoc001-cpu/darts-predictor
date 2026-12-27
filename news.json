@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n37",
+"date": "28 Dec",
+"status": "draft",
+"src": "Dave",
+"title": "Schindler hits a nine-darter",
+"body": "Martin Schindler threw the first nine-darter at Ally Pally in two years and went on to beat Krzysztof Ratajski 4-2.",
+"url": "https://dave.sport/news/martin-schindler-nine-darter-ratajski/"
+},
+{
+"id": "n38",
+"date": "28 Dec",
+"status": "draft",
+"src": "Dartsnews",
+"title": "Greaves makes history",
+"body": "Beau Greaves beat Jack Drayton 4-2 to become the first woman to reach the fourth round of the PDC World Championship.",
+"url": "https://dartsnews.com/pdc/world-darts-championship-preview-luke-littler-continues-title-defence-as-beau-greaves-sits-on-the-cusp-of-history"
+},
+{
+"id": "n39",
+"date": "28 Dec",
+"status": "draft",
+"src": "PDC",
+"title": "Dekker stuns Doets, Cross flies",
+"body": "Cor Dekker beat 17th seed Kevin Doets 4-1, and Rob Cross averaged over 102 to whitewash Callan Rydz.",
+"url": "https://www.pdc.tv/news/2026/december/27/2026-27-paddy-power-world-darts-championship---day-14-latest/"
+},
+{
 "id": "n34",
 "date": "24 Dec",
 "status": "draft",
