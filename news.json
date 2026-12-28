@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n40",
+"date": "29 Dec",
+"status": "draft",
+"src": "Sport1",
+"title": "Gurney stuns world number two Van Veen",
+"body": "Daryl Gurney came back from 3-1 down to knock out last year's finalist Gian van Veen 4-3, and meets Gary Anderson in the last 16.",
+"url": "https://www.sport1.de/news/darts-sport/pdc-darts-wm/2026/12/darts-wm-vorjahresfinalist-van-veen-scheitert-im-thriller"
+},
+{
+"id": "n41",
+"date": "29 Dec",
+"status": "draft",
+"src": "Dartsnews",
+"title": "Humphries whitewashes Edhouse",
+"body": "Luke Humphries beat Ritchie Edhouse 4-0 to reach the last 16, while Ross Smith beat Niels Zonneveld.",
+"url": "https://dartsnews.com/pdc/live-world-darts-championship-luke-humphries-gian-van-veen-and-ross-smith-lead-stacked-monday-night"
+},
+{
+"id": "n42",
+"date": "29 Dec",
+"status": "draft",
+"src": "Sky Sports",
+"title": "Littler battles past Williams",
+"body": "Luke Littler beat Scott Williams 4-2 in a lively third-round match and now faces Cor Dekker.",
+"url": "https://www.skysports.com/darts/live-blog/13627281/world-darts-championship-rob-cross-beau-greaves-and-luke-littler-in-third-round-action-at-alexandra-palace"
+},
+{
 "id": "n37",
 "date": "28 Dec",
 "status": "draft",
