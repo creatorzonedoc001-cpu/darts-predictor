@@ -1,6 +1,33 @@
 {
 "items": [
 {
+"id": "n43",
+"date": "30 Dec",
+"status": "draft",
+"src": "Darts Planet TV",
+"title": "Joyce knocks out Van Gerwen",
+"body": "Ryan Joyce survived four missed match darts to beat three-time champion Michael van Gerwen 4-2, and now meets Dave Chisnall in the last 16.",
+"url": "https://dartsplanet.tv/ryan-joyce-michael-van-gerwen-world-darts-championship/"
+},
+{
+"id": "n44",
+"date": "30 Dec",
+"status": "draft",
+"src": "World Today Journal",
+"title": "Van Gerwen slides down the rankings",
+"body": "The defeat drops Van Gerwen to 18th on the Order of Merit, his lowest spot in almost twenty years.",
+"url": "https://world-today-journal.com/ryan-joyce-ends-michael-van-gerwen-title-defence-4-2/"
+},
+{
+"id": "n45",
+"date": "30 Dec",
+"status": "draft",
+"src": "CWIBC",
+"title": "Bunting, Chisnall and Crabtree through",
+"body": "Stephen Bunting beat Raymond van Barneveld 4-1, while Dave Chisnall and Cam Crabtree both won 4-2 to complete the last 16.",
+"url": "https://cwibc.co.id/en/joyce-eliminates-van-gerwen-championship"
+},
+{
 "id": "n40",
 "date": "29 Dec",
 "status": "draft",
