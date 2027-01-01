@@ -1,6 +1,24 @@
 {
 "items": [
 {
+"id": "n50",
+"date": "2 Jan",
+"status": "draft",
+"src": "Darts Planet TV",
+"title": "Littler v Humphries in the semis",
+"body": "Luke Littler beat Rob Cross 5-3 and Luke Humphries beat Andrew Gilding 5-1, setting up a repeat of the 2024 final.",
+"url": "https://dartsplanet.tv/2027-pdc-world-darts-championship-quarter-finals-live/"
+},
+{
+"id": "n51",
+"date": "2 Jan",
+"status": "draft",
+"src": "PDC",
+"title": "Ross Smith and Joyce into first semi-finals",
+"body": "Ross Smith beat Gary Anderson 5-2 and Ryan Joyce beat Alan Soutar 5-1, so they meet for a place in the final.",
+"url": "https://www.pdc.tv/news/2027/january/01/2026-27-paddy-power-world-darts-championship---quarter-finals-latest/"
+},
+{
 "id": "n49",
 "date": "1 Jan",
 "status": "draft",
